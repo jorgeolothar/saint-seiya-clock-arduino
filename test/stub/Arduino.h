@@ -15,10 +15,13 @@ inline long map(long x, long a, long b, long c, long d) { return (x - a) * (d - 
 #define F(x) x
 #define PROGMEM                     // A computer has one kind of memory: program space is just memory
 #define memcpy_P memcpy
-const uint8_t A0 = 14, A1 = 15, A2 = 16, A3 = 17;   // The analog pins, as digital pins
+const uint8_t A0 = 14, A1 = 15, A2 = 16, A3 = 17, A4 = 18, A5 = 19;   // The analog pins, as digital pins
 struct StubSerial {
   void begin(long) {}
   template <typename T> void print(T) {}
   template <typename T> void println(T) {}
+  void write(const uint8_t *, size_t) {}
+  int available() { return 0; }
+  int read() { return -1; }
 };
 extern StubSerial Serial;

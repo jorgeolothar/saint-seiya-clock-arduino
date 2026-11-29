@@ -101,7 +101,7 @@ At about 3:30 in the afternoon:
    | [Flames.h](FlameClock/Flames.h) | The clock's flames. |
    | [Colors.h](FlameClock/Colors.h) | The named colors the flames use. |
    | [Scenes.h](FlameClock/Scenes.h), [SceneLooks.h](FlameClock/SceneLooks.h) | Optional scenes, switched off. See [SCENES.md](SCENES.md). |
-   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h) | The building blocks. No need to open them. |
+   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h) | The building blocks. No need to open them. |
 
 2. Install the libraries (see [Wiring and Libraries](#-wiring-and-libraries)).
 3. Open **FlameClock.ino** in the Arduino IDE. The other files show up as tabs.
@@ -297,7 +297,52 @@ Install these through:
 **Arduino IDE → Sketch → Include Library → Manage Libraries**
 
 - **FastLED** — always required
-- **RTClib** (by Adafruit) — only for a clock module with a DS1307, PCF8523 or PCF8563 chip. The DS3231 needs no library: the sketch has its own code for it, which takes far less program space. To use RTClib for a DS3231 too, turn on `USE_RTCLIB` in **PART 4**.
+- **RTClib** (by Adafruit) — only for a clock module with a DS1307, PCF8523 or PCF8563 chip, or on a board that isn't a Nano or Uno, like an ESP32. The DS3231 needs no library on a Nano or Uno: the sketch has its own code for it, which takes far less program space. To use RTClib for a DS3231 there too, turn on `USE_RTCLIB` in **PART 4**.
+
+</details>
+
+## 🔗 Two Boards (optional)
+
+Most clocks run on one Arduino. If yours sits sealed inside the tower, the clock can be split over two boards joined by one wire:
+
+<details>
+<summary>Show how to split the clock over two boards</summary>
+
+| Board | Does | Where |
+|---|---|---|
+| **Rings board** | The rings | Inside the tower, closed up for good |
+| **Scenes board** | The scenes, the clock module and the button. Sends the time, the lights, the tour and the long press to the rings board, 5 times a second | Somewhere you can reach it |
+
+Everything you'd ever change (the scenes, the time, daylight saving) is then on the board you can reach. An ESP32 makes a good scenes board: it's fast and has the memory for long LED strips.
+
+**Setting it up.** Both boards run the same sketch, with the same settings. Only one line changes, `THIS_BOARD` in **PART 1**: `RINGS_BOARD` on one, `SCENES_BOARD` on the other. The rings board ignores the scenes, the clock module and the button; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both.
+
+**Wiring the link:**
+
+| Scenes board | Rings board |
+|---|---|
+| Link pin: TX (D1) on a Nano, `LINK_PIN_ESP32` (GPIO 21) on an ESP32 | RX (D0), through a 1 kΩ resistor |
+| GND | GND |
+
+On an ESP32-C3, the sketch comes set to these pins:
+
+| ESP32-C3 pin | Job |
+|---|---|
+| GPIO 0, 1, 3, 4, 5 | Demo, Sanctuary, Asgard, Poseidon, Hades |
+| GPIO 6, 7 | Clock module SDA, SCL |
+| GPIO 10 | Button |
+| GPIO 21 | Link |
+
+**On an ESP32:**
+
+- Its pins give 3.3V, and LED strips and rings want 5V data. Put a **74AHCT125** between each scene pin and its first LED (one chip shifts 4 chains). The blue "bidirectional level shifter" boards are too slow for LED data.
+- Power the clock module from **3.3V**, not 5V.
+- It needs the **RTClib** library for the clock module.
+
+**Good to know:**
+
+- If the link drops, the rings keep counting the time on their own, and catch up when it's back.
+- The rings board's RX pin is also how it's uploaded over USB: **unplug the link wire while uploading** to it.
 
 </details>
 
