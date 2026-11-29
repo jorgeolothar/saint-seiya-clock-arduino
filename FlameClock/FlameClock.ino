@@ -56,8 +56,9 @@
 //  LIBRARIES TO INSTALL
 //  In the Arduino IDE: Sketch > Include Library > Manage Libraries
 //    FastLED ....... always needed
-//    RTClib ........ only for a clock module without a DS3231 chip (see
-//                    the clock module notes in PART 4)
+//    RTClib ........ only for a clock module without a DS3231 chip, or
+//                    on a board that isn't a Nano or Uno (see the clock
+//                    module notes in PART 4)
 //
 //  FILES
 //  Keep these files together in a folder called FlameClock. The Arduino
@@ -75,6 +76,7 @@
 //    SceneDriver.h .... how scenes are drawn
 //    Power.h .......... the power limit
 //    ClockModule.h .... reads and sets the clock module's time
+//    Link.h ........... joins a clock split over two boards
 //
 // =====================================================================
 
@@ -133,6 +135,19 @@ const bool START_ON = true;
 //   Yes .. remove the two slashes at the start of the next line, and read
 //          the clock module notes in PART 4.
 // #define USE_RTC
+
+// Most clocks run on one board: leave ONE_BOARD. For a clock split over
+// two boards joined by one wire (the link: the scenes board's link pin
+// to the rings board's RX pin, plus GND), set each board's copy:
+//   RINGS_BOARD .... the rings. The time, the lights and the long press
+//                    come from the scenes board; its own scenes, clock
+//                    module and button settings are ignored.
+//   SCENES_BOARD ... the scenes, the clock module and the button. Sends
+//                    them to the rings board; its CLOCKS are ignored.
+// Pins that differ between a Nano and an ESP32 are written as
+// NANO_OR_ESP32(Nano pin, ESP32 pin), so both boards can share these
+// settings.
+#define THIS_BOARD ONE_BOARD
 
 // Dim the LEDs at night? From NIGHT_START to MORNING_START, the rings
 // and scenes dim to this % of their brightness (BRIGHTNESS_PERCENT, in
@@ -226,7 +241,7 @@ static_assert(FLICKER_SPEED_PERCENT >= 1 && FLICKER_SPEED_PERCENT <= 1000,
 const unsigned long FRAME_MS = 30;
 
 // The button
-#define BUTTON_PIN 2                          // The pin the button is on
+#define BUTTON_PIN NANO_OR_ESP32(2, 10)       // The pin the button is on
 const unsigned long LONG_PRESS_MS = 1000;     // How long to hold it (1000 = 1 second)
 const unsigned long DEBOUNCE_MS = 40;         // Ignore shorter presses (button noise)
 
@@ -244,6 +259,16 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 #define RING2_PIN 7         // The pin for ring 2
 #define RING3_PIN 8         // The pin for ring 3
 #define RING4_PIN 9         // The pin for ring 4
+
+// The clock module's pins. A Nano or Uno always uses A4 (SDA) and A5 (SCL);
+// an ESP32 can use other pins. Power it from 3.3V on an ESP32.
+#define RTC_SDA_PIN NANO_OR_ESP32(A4, 6)
+#define RTC_SCL_PIN NANO_OR_ESP32(A5, 7)
+
+// The link's pin on an ESP32, for a clock split over two boards (PART 1).
+// A Nano or Uno always uses TX (D1) on the scenes board, and RX (D0) on
+// the rings board.
+#define LINK_PIN_ESP32 21
 
 // The scenes' pins, chips and power limits are in Scenes.h
 
@@ -274,8 +299,8 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //  - The DS3231 needs no library: the sketch has its own code for it,
 //    which takes far less program space. The other chips need the
 //    RTClib library (by Adafruit), installed from the Library Manager.
-//    To use RTClib for a DS3231 too (for example on a board that isn't
-//    an Uno or a Nano), remove the two slashes:
+//    To use RTClib for a DS3231 too, remove the two slashes. (Boards
+//    other than an Uno or a Nano, like an ESP32, always use RTClib.)
 //
 // #define USE_RTCLIB
 //
@@ -300,15 +325,29 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //  Nothing below this line needs to be changed.
 // =====================================================================
 
+// A clock split over two boards: each one leaves out the other's parts
+#if THIS_BOARD == RINGS_BOARD
+  #undef USE_DEMO
+  #undef USE_SANCTUARY
+  #undef USE_ASGARD
+  #undef USE_POSEIDON
+  #undef USE_HADES
+  #undef USE_RTC
+#endif
+#if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
+  #error "THIS_BOARD (PART 1) must be ONE_BOARD, RINGS_BOARD or SCENES_BOARD"
+#endif
+
 #include "ClockModule.h"
+#include "Link.h"
 
 #define MAX_RINGS 4
 #define LED_PER_RING 12   // The clock face needs exactly 12 LEDs per ring
 
-const int NUM_CLOCKS = sizeof(CLOCKS) / sizeof(CLOCKS[0]);
+const int NUM_CLOCKS = (THIS_BOARD == SCENES_BOARD) ? 0 : sizeof(CLOCKS) / sizeof(CLOCKS[0]);
 const int FLAME_COUNT = sizeof(FLAME_LIST) / sizeof(FLAME_LIST[0]);
 
-static_assert(NUM_CLOCKS >= 1 && NUM_CLOCKS <= MAX_RINGS, "CLOCKS must list 1, 2, 3 or 4 rings");
+static_assert(sizeof(CLOCKS) / sizeof(CLOCKS[0]) >= 1 && NUM_CLOCKS <= MAX_RINGS, "CLOCKS must list 1, 2, 3 or 4 rings");
 static_assert(FLAME_COUNT >= 1 && FLAME_COUNT <= LED_PER_RING, "FLAME_LIST must hold 1 to 12 flames");
 
 
@@ -368,14 +407,16 @@ const int NUM_SCENES = sizeof(SCENES) / sizeof(SCENES[0]) - 1;
 // Each pin can do only one job. With two chains on one pin, only one of
 // them would light, so the sketch doesn't compile if two share a pin.
 const uint8_t UNUSED_PIN = 255;    // A ring that isn't in CLOCKS
+const uint8_t LINK_PIN = NANO_OR_ESP32(THIS_BOARD == SCENES_BOARD ? 1 : 0, LINK_PIN_ESP32);
 constexpr uint8_t PINS_IN_USE[] = {
-  BUTTON_PIN,
-  RING1_PIN,
+  THIS_BOARD != RINGS_BOARD ? BUTTON_PIN : UNUSED_PIN,
+  THIS_BOARD != ONE_BOARD ? LINK_PIN : UNUSED_PIN,
+  NUM_CLOCKS >= 1 ? RING1_PIN : UNUSED_PIN,
   NUM_CLOCKS >= 2 ? RING2_PIN : UNUSED_PIN,
   NUM_CLOCKS >= 3 ? RING3_PIN : UNUSED_PIN,
   NUM_CLOCKS >= 4 ? RING4_PIN : UNUSED_PIN,
 #ifdef USE_RTC
-  A4, A5,           // The clock module's SDA and SCL
+  RTC_SDA_PIN, RTC_SCL_PIN,
 #endif
 #ifdef USE_DEMO
   DEMO_PIN,
@@ -396,7 +437,7 @@ constexpr uint8_t PINS_IN_USE[] = {
 constexpr int timesUsed(uint8_t pin, size_t from = 0) {
   return from == sizeof(PINS_IN_USE) ? 0 : (PINS_IN_USE[from] == pin) + timesUsed(pin, from + 1);
 }
-static_assert(timesUsed(RING1_PIN) == 1, "RING1_PIN (PART 3) shares its pin with the button, another ring or a scene");
+static_assert(NUM_CLOCKS < 1 || timesUsed(RING1_PIN) == 1, "RING1_PIN (PART 3) shares its pin with the button, another ring or a scene");
 static_assert(NUM_CLOCKS < 2 || timesUsed(RING2_PIN) == 1, "RING2_PIN (PART 3) shares its pin with the button, another ring or a scene");
 static_assert(NUM_CLOCKS < 3 || timesUsed(RING3_PIN) == 1, "RING3_PIN (PART 3) shares its pin with the button, another ring or a scene");
 static_assert(NUM_CLOCKS < 4 || timesUsed(RING4_PIN) == 1, "RING4_PIN (PART 3) shares its pin with the button, another ring or a scene");
@@ -431,6 +472,11 @@ unsigned long tourStart = 0;                // When the tour started (millis)
 uint32_t countedTime = START_TIME % DAY_MS; // Time counted without an RTC (ms since midnight)
 unsigned long lastTick = 0;                 // When countedTime was last moved on
 
+uint8_t flameSteps = 0;                     // Long presses so far: sent to the rings board, or heard from the scenes board
+uint32_t linkTime = 0;                      // The last time heard from the scenes board
+unsigned long linkAt = 0;                   // When it was heard (millis)
+bool linkHeard = false;                     // Has the scenes board been heard yet?
+
 bool buttonDown = false;                    // Is the button being held?
 bool longPressDone = false;                 // Was the flame already changed during this hold?
 unsigned long pressStartTime = 0;           // When the current press started
@@ -458,6 +504,10 @@ uint32_t rtcTimeOfDay() {
 
 uint32_t timeOfDay() {
   if (BEHAVIOR == MODE_FREEZE) return FREEZE_TIME % DAY_MS;
+  if (THIS_BOARD == RINGS_BOARD && linkHeard) {   // The scenes board's time, moved on since it came
+    uint32_t speed = (BEHAVIOR == MODE_ACCELERATED) ? ACCELERATED_SPEED : 1;
+    return (linkTime + (millis() - linkAt) * speed) % DAY_MS;
+  }
 #ifdef USE_RTC
   if (BEHAVIOR != MODE_ACCELERATED) return rtcTimeOfDay();
 #endif
@@ -670,13 +720,15 @@ void clearDisplay() {
 }
 
 #ifdef USE_RTC
-// Blinks the first LED red forever, to tell you the RTC was not found
+// Blinks the first LED red forever, to tell you the RTC was not found:
+// ring 1's, or on a scenes board the first scene's
 void showRtcError() {
+  CRGB &led = (NUM_CLOCKS > 0 || NUM_SCENES == 0) ? leds[0][0] : SCENES[0]->leds[0];
   while (true) {
-    leds[0][0] = CRGB::Red;
+    led = CRGB::Red;
     showLeds();
     delay(300);
-    leds[0][0] = CRGB::Black;
+    led = CRGB::Black;
     showLeds();
     delay(300);
   }
@@ -722,6 +774,9 @@ void saveChoice() {
   }
   saved.lights = savedLights;
   EEPROM.put(0, saved);   // Only writes the bytes that changed
+#ifdef ARDUINO_ARCH_ESP32
+  EEPROM.commit();
+#endif
 }
 
 void loadChoice() {
@@ -763,6 +818,8 @@ void showFlameNumbers(const Look *const flame[], const int number[]) {
 
 // The flame moving right now on each ring becomes the next one in FLAME_LIST
 void nextFlame() {
+  flameSteps++;                                    // A scenes board sends it on to the rings board
+  if (NUM_CLOCKS == 0) return;
   uint32_t ms = timeOfDay();
   const Look *shown[MAX_RINGS];
   int number[MAX_RINGS];
@@ -815,15 +872,81 @@ void handleButton() {
 }
 
 // ---------------------------------------------------------------------
+//  THE LINK: a clock split over two boards (Link.h)
+// ---------------------------------------------------------------------
+#ifdef ARDUINO_ARCH_ESP32
+  #define LINK_PORT Serial1
+#else
+  #define LINK_PORT Serial
+#endif
+
+#if THIS_BOARD == SCENES_BOARD
+// Scenes board: sends the time and the button's choices
+void sendLink() {
+  static unsigned long lastSent = 0;
+  static Lights lastLights = LIGHTS_OFF;
+  static uint8_t lastSteps = 0;
+  unsigned long now = millis();
+  if (now - lastSent < LINK_EVERY_MS && lights == lastLights && flameSteps == lastSteps) return;
+  lastSent = now;
+  lastLights = lights;
+  lastSteps = flameSteps;
+  LinkMessage m;
+  m.time = timeOfDay();
+  m.lights = lights;
+  m.tourMs = (lights == LIGHTS_TOUR) ? now - tourStart : 0;
+  m.flameSteps = flameSteps;
+  uint8_t bytes[LINK_SIZE];
+  linkPack(m, bytes);
+  LINK_PORT.write(bytes, LINK_SIZE);
+}
+#endif
+
+#if THIS_BOARD == RINGS_BOARD
+// Rings board: takes the time and the button's choices
+void readLink() {
+  static LinkReader reader;
+  LinkMessage m;
+  while (LINK_PORT.available()) {
+    if (!reader.feed(LINK_PORT.read(), m, DAY_MS, LIGHTS_COUNT)) continue;
+    linkTime = m.time;
+    linkAt = millis();
+    if (m.lights == LIGHTS_TOUR) tourStart = linkAt - m.tourMs;   // In step with the scenes board's tour
+    if (m.lights != lights) {
+      lights = (Lights)m.lights;
+      if (lights == LIGHTS_OFF) clearDisplay();
+    }
+    if (linkHeard && m.flameSteps != flameSteps) {
+      flameSteps = m.flameSteps - 1;               // nextFlame() counts it
+      nextFlame();
+      if (lights == LIGHTS_OFF) clearDisplay();
+    }
+    flameSteps = m.flameSteps;
+    linkHeard = true;
+  }
+}
+#endif
+
+// ---------------------------------------------------------------------
 //  ARDUINO SETUP AND LOOP
 // ---------------------------------------------------------------------
 void setup() {
 #ifdef PRINT_TO_SERIAL
   Serial.begin(115200);
 #endif
+#ifdef ARDUINO_ARCH_ESP32
+  EEPROM.begin(sizeof(SavedChoice));
+#endif
+#if THIS_BOARD == SCENES_BOARD && defined(ARDUINO_ARCH_ESP32)
+  Serial1.begin(LINK_BAUD, SERIAL_8N1, -1, LINK_PIN);
+#elif THIS_BOARD == RINGS_BOARD && defined(ARDUINO_ARCH_ESP32)
+  Serial1.begin(LINK_BAUD, SERIAL_8N1, LINK_PIN, -1);
+#elif THIS_BOARD != ONE_BOARD
+  Serial.begin(LINK_BAUD);
+#endif
 
   // One data pin per ring
-  FastLED.addLeds<WS2812B, RING1_PIN, COLOR_ORDER>(leds[0], LED_PER_RING);
+  if (NUM_CLOCKS >= 1) FastLED.addLeds<WS2812B, RING1_PIN, COLOR_ORDER>(leds[0], LED_PER_RING);
   if (NUM_CLOCKS >= 2) FastLED.addLeds<WS2812B, RING2_PIN, COLOR_ORDER>(leds[1], LED_PER_RING);
   if (NUM_CLOCKS >= 3) FastLED.addLeds<WS2812B, RING3_PIN, COLOR_ORDER>(leds[2], LED_PER_RING);
   if (NUM_CLOCKS >= 4) FastLED.addLeds<WS2812B, RING4_PIN, COLOR_ORDER>(leds[3], LED_PER_RING);
@@ -866,13 +989,20 @@ void setup() {
   loadChoice();
   lights = START_ON ? savedLights : LIGHTS_OFF;
 
-  pinMode(BUTTON_PIN, INPUT_PULLUP);               // Button input with internal pull-up
+  if (THIS_BOARD != RINGS_BOARD) pinMode(BUTTON_PIN, INPUT_PULLUP);   // Button input with internal pull-up
   lastTick = millis();
   clearDisplay();
 }
 
 void loop() {
+#if THIS_BOARD == RINGS_BOARD
+  readLink();                                      // The button is on the scenes board
+#else
   handleButton();
+#endif
+#if THIS_BOARD == SCENES_BOARD
+  sendLink();
+#endif
 
   // A new frame every FRAME_MS, however long drawing it takes. If drawing
   // takes longer than that, the next frame starts right away.

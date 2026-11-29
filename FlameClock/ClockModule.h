@@ -17,7 +17,8 @@
 //    - Built-in code, for the DS3231: no library needed, and far less
 //      program space. Only on AVR boards (Uno, Nano).
 //    - The RTClib library (by Adafruit), for the DS3231, DS1307, PCF8523
-//      and PCF8563, on any board.
+//      and PCF8563, on any board. Other boards, like an ESP32, always
+//      use it, on the pins RTC_SDA_PIN and RTC_SCL_PIN (PART 3).
 //
 //  Keep this file in the same folder as FlameClock.ino. The Arduino IDE
 //  shows it as a tab. You do not need to change anything here.
@@ -46,10 +47,8 @@ struct ClockTime { uint8_t hour, minute, second; };
     #error "Set RTC_CHIP (PART 4 of FlameClock.ino) to your clock module's chip"
   #elif CLOCK_CHIP_NUMBER(RTC_CHIP) < 1 || CLOCK_CHIP_NUMBER(RTC_CHIP) > 4
     #error "RTC_CHIP (PART 4 of FlameClock.ino) must be DS3231, DS1307, PCF8523 or PCF8563"
-  #elif CLOCK_CHIP_NUMBER(RTC_CHIP) != CLOCK_CHIP_DS3231 || defined(USE_RTCLIB)
-    #define CLOCK_MODULE_RTCLIB
-  #elif !defined(__AVR__)
-    #error "The built-in clock module code only runs on AVR boards (Uno, Nano). Turn on USE_RTCLIB (PART 4 of FlameClock.ino)"
+  #elif CLOCK_CHIP_NUMBER(RTC_CHIP) != CLOCK_CHIP_DS3231 || defined(USE_RTCLIB) || !defined(__AVR__)
+    #define CLOCK_MODULE_RTCLIB          // The built-in code only runs on AVR boards (Uno, Nano)
   #endif
 #endif
 
@@ -124,7 +123,12 @@ template <class Chip> inline void startCounting(Chip &) {}
 inline void startCounting(RTC_PCF8523 &chip) { chip.start(); }
 inline void startCounting(RTC_PCF8563 &chip) { chip.start(); }
 
-inline bool clockModuleBegin() { return rtc.begin(); }
+inline bool clockModuleBegin() {
+#ifdef ARDUINO_ARCH_ESP32
+  Wire.setPins(RTC_SDA_PIN, RTC_SCL_PIN);
+#endif
+  return rtc.begin();
+}
 inline bool clockModuleLostTime() { return lostTime(rtc); }
 
 inline void setClockModuleToUploadTime() {

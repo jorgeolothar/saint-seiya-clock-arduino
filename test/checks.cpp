@@ -208,7 +208,7 @@ static void checkScenes() {
   check(demoScene.groupCount == FLOW + 1 && allOn, "the demo: 1 LED for each effect (a few for FLOW), always on");
   check(demoScene.ledCount == 12, "12 LEDs: a 12-LED ring shows it all");
   check(eachOnce, "it shows every effect, once");
-  check(timesUsed(DEMO_PIN) == 1 && timesUsed(RING1_PIN) == 1 && timesUsed(UNUSED_PIN) == MAX_RINGS - NUM_CLOCKS,
+  check(timesUsed(DEMO_PIN) == 1 && timesUsed(RING1_PIN) == 1 && timesUsed(UNUSED_PIN) == MAX_RINGS - NUM_CLOCKS + 1,   // + the link, on one board
         "every pin in use has one job, and the unused ring pins are left out");
   const Scene &sanctuaryScene = *SCENES[1];
   const Group pisces = sanctuaryScene.groups[0].get();
@@ -990,6 +990,39 @@ static void checkClockModule() {
         "this compiler's own __DATE__ and __TIME__");
 }
 
+static bool feedAll(LinkReader &reader, const uint8_t *bytes, int count, LinkMessage &m) {
+  bool got = false;
+  for (int i = 0; i < count; i++) got = reader.feed(bytes[i], m, DAY_MS, LIGHTS_COUNT) || got;
+  return got;
+}
+
+static void checkLink() {
+  printf("The link between two boards:\n");
+  LinkMessage sent = { clockTime(15, 42, 7.5), LIGHTS_TOUR, 61234, 3 }, got;
+  uint8_t bytes[LINK_SIZE];
+  linkPack(sent, bytes);
+  LinkReader reader;
+  check(feedAll(reader, bytes, LINK_SIZE, got) && got.time == sent.time && got.lights == sent.lights &&
+        got.tourMs == sent.tourMs && got.flameSteps == sent.flameSteps, "a message arrives as sent");
+  uint8_t bad[LINK_SIZE];
+  memcpy(bad, bytes, LINK_SIZE);
+  bad[4] ^= 0x10;
+  check(!feedAll(reader, bad, LINK_SIZE, got), "one wrong bit: dropped");
+  const uint8_t garbage[] = { 0x00, LINK_START1, 0x37, 0xFF, LINK_START1, LINK_START1 };
+  feedAll(reader, garbage, sizeof(garbage), got);
+  check(feedAll(reader, bytes, LINK_SIZE, got) && got.time == sent.time, "after garbage, the next message still arrives");
+  uint8_t lost[LINK_SIZE - 1];
+  memcpy(lost, bytes, 5);
+  memcpy(lost + 5, bytes + 6, LINK_SIZE - 6);             // A byte lost while the LEDs were sent
+  bool gotLost = feedAll(reader, lost, LINK_SIZE - 1, got);
+  check(!gotLost && feedAll(reader, bytes, LINK_SIZE, got) && feedAll(reader, bytes, LINK_SIZE, got),
+        "a lost byte: that message is dropped, and the ones after it arrive");
+  LinkMessage late = sent;
+  late.time = DAY_MS;
+  linkPack(late, bytes);
+  check(!feedAll(reader, bytes, LINK_SIZE, got), "a time past midnight makes no sense: dropped");
+}
+
 int main() {
   setup();
 
@@ -1052,6 +1085,7 @@ int main() {
   checkLights();
   checkNight();
   checkClockModule();
+  checkLink();
 
   printf(failures ? "%d check(s) FAILED\n" : "All checks passed\n", failures);
   return failures ? 1 : 0;

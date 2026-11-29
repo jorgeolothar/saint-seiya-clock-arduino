@@ -53,7 +53,8 @@
 //
 //    USE_... ....... remove the two slashes to switch the scene on
 //    ..._PIN ....... the Arduino pin the chain's DIN is wired to
-//                    (A0 to A3 work as well as D2 to D13)
+//                    (A0 to A3 work as well as D2 to D13), written as
+//                    NANO_OR_ESP32(Nano pin, ESP32 pin)
 //    ..._CHIP ...... the LED chip: WS2812B, or for 5mm LEDs often
 //                    PL9823 or APA106
 //    ..._ORDER ..... RGB for 5mm LEDs, GRB for LED strips and rings.
@@ -92,7 +93,7 @@ const bool ALL_GROUPS_ON = false;
 //  Wire a 12-LED ring or strip to A3 and switch it on to see them all.
 // ---------------------------------------------------------------------
 // #define USE_DEMO
-#define DEMO_PIN   A3
+#define DEMO_PIN   NANO_OR_ESP32(A3, 0)
 #define DEMO_CHIP  WS2812B
 #define DEMO_ORDER GRB      // GRB for a ring or strip, RGB for 5mm LEDs
 const PowerLimit DEMO_POWER = { 300, 20 };
@@ -126,7 +127,7 @@ constexpr Group DEMO[] = {
 //  LED is wired in, in its place on the chain.
 // ---------------------------------------------------------------------
 // #define USE_SANCTUARY
-#define SANCTUARY_PIN   10
+#define SANCTUARY_PIN   NANO_OR_ESP32(10, 1)
 #define SANCTUARY_CHIP  WS2812B
 #define SANCTUARY_ORDER RGB
 const PowerLimit SANCTUARY_POWER = { 2000, 20 };   // A 5V 10A supply: 2 A covers every LED at full
@@ -173,7 +174,7 @@ constexpr Group SANCTUARY[] = {
 //  all the temples are done. 8 hours a cycle, 3 cycles a day.
 // ---------------------------------------------------------------------
 // #define USE_ASGARD
-#define ASGARD_PIN   11
+#define ASGARD_PIN   NANO_OR_ESP32(11, 3)
 #define ASGARD_CHIP  WS2812B
 #define ASGARD_ORDER RGB
 const PowerLimit ASGARD_POWER = { 300, 20 };
@@ -197,7 +198,7 @@ constexpr Group ASGARD[] = {
 //  once all the temples are done. 8 hours a cycle, 3 cycles a day.
 // ---------------------------------------------------------------------
 // #define USE_POSEIDON
-#define POSEIDON_PIN   12
+#define POSEIDON_PIN   NANO_OR_ESP32(12, 4)
 #define POSEIDON_CHIP  WS2812B
 #define POSEIDON_ORDER RGB
 const PowerLimit POSEIDON_POWER = { 300, 20 };
@@ -221,7 +222,7 @@ constexpr Group POSEIDON[] = {
 //  all the temples are done. 8 hours a cycle, 3 cycles a day.
 // ---------------------------------------------------------------------
 // #define USE_HADES
-#define HADES_PIN   A0
+#define HADES_PIN   NANO_OR_ESP32(A0, 5)
 #define HADES_CHIP  WS2812B
 #define HADES_ORDER RGB
 const PowerLimit HADES_POWER = { 300, 20 };
