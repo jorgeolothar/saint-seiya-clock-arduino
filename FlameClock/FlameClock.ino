@@ -137,20 +137,23 @@ const bool START_ON = true;
 //          the clock module notes in PART 4.
 // #define USE_RTC
 
-// Most clocks run on one board: leave ONE_BOARD. For a clock split over
-// two boards joined by one wire (the link: the scenes board's link pin
-// to the rings board's RX pin, plus GND), set each board's copy:
-//   RINGS_BOARD .... the rings. The time, the lights and the long press
-//                    come from the scenes board; its own scenes, clock
-//                    module and button settings are ignored.
-//   SCENES_BOARD ... the scenes, the clock module and the button. Sends
-//                    them to the rings board; its CLOCKS are ignored.
-// Pins that differ between a Nano and an ESP32 are written as
-// NANO_OR_ESP32(Nano pin, ESP32 pin), so both boards can share these
-// settings. With a Nano for the rings and an ESP32 for the scenes, the
-// board can pick its own job, so one copy uploads unchanged to both:
-//   #define THIS_BOARD NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)
-#define THIS_BOARD ONE_BOARD
+// How many boards run your clock?
+//   ONE_BOARD ........ one board runs everything (most clocks)
+//   NANO_AND_ESP32 ... two boards joined by one wire: the rings on a Nano
+//                      (or Uno), the scenes on an ESP32. Upload this same
+//                      sketch to both: each board takes its own job, and
+//                      the IDE says which while it builds.
+//                        Rings board .... the rings. The time, the lights
+//                                         and the long press come from
+//                                         the scenes board.
+//                        Scenes board ... the scenes, the clock module,
+//                                         the button and Wi-Fi. Sends
+//                                         them to the rings board.
+//   RINGS_BOARD, SCENES_BOARD ... any other pair of boards: set each
+//                      board's copy to its job by hand.
+// The link: the scenes board's link pin to the rings board's RX pin,
+// plus GND (see "Two Boards" in the README).
+#define CLOCK_BOARDS ONE_BOARD
 
 // Upload over Wi-Fi? Only on an ESP32: handy for a board that's out of
 // reach of your computer.
@@ -361,6 +364,20 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //  Nothing below this line needs to be changed.
 // =====================================================================
 
+// Which job this board does (CLOCK_BOARDS, PART 1)
+#if CLOCK_BOARDS == NANO_AND_ESP32
+  #define THIS_BOARD NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)
+#else
+  #define THIS_BOARD CLOCK_BOARDS
+#endif
+#if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
+  #error "CLOCK_BOARDS (PART 1) must be ONE_BOARD, NANO_AND_ESP32, RINGS_BOARD or SCENES_BOARD"
+#elif THIS_BOARD == RINGS_BOARD
+  #pragma message "Building the RINGS BOARD: the rings only (CLOCK_BOARDS, PART 1)"
+#elif THIS_BOARD == SCENES_BOARD
+  #pragma message "Building the SCENES BOARD: the scenes, the clock module and the button (CLOCK_BOARDS, PART 1)"
+#endif
+
 // A clock split over two boards: each one leaves out the other's parts
 #if THIS_BOARD == RINGS_BOARD
   #undef USE_DEMO
@@ -372,9 +389,6 @@ const bool REMEMBER_BUTTON_CHOICES = true;
   #ifndef ARDUINO_ARCH_ESP32
     #undef USE_WIFI                    // A Nano has no Wi-Fi
   #endif
-#endif
-#if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
-  #error "THIS_BOARD (PART 1) must be ONE_BOARD, RINGS_BOARD or SCENES_BOARD"
 #endif
 
 #include "ClockModule.h"

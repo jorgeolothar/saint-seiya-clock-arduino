@@ -2,7 +2,7 @@
 //  THE LINK BETWEEN TWO BOARDS
 // =====================================================================
 //
-//  For a clock split over two boards (THIS_BOARD in PART 1 of
+//  For a clock split over two boards (CLOCK_BOARDS in PART 1 of
 //  FlameClock.ino): the scenes board sends the time and the button's
 //  choices to the rings board, over one wire, a few times a second.
 //

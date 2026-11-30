@@ -315,7 +315,15 @@ Most clocks run on one Arduino. If yours sits sealed inside the tower, the clock
 
 Everything you'd ever change (the scenes, the time, daylight saving) is then on the board you can reach. An ESP32 makes a good scenes board: it's fast and has the memory for long LED strips.
 
-**Setting it up.** Both boards run the same sketch, with the same settings. Only one line changes, `THIS_BOARD` in **PART 1**: `RINGS_BOARD` on one, `SCENES_BOARD` on the other. The rings board ignores the scenes, the clock module and the button; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both. With a Nano for the rings and an ESP32 for the scenes, the board can even pick its own job: set `THIS_BOARD` to `NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)`, and one copy of the sketch uploads unchanged to both.
+**Setting it up.** Both boards run the same sketch, with the same settings. Set `CLOCK_BOARDS` in **PART 1**:
+
+| `CLOCK_BOARDS` | For |
+|---|---|
+| `ONE_BOARD` | One board runs everything (most clocks) |
+| `NANO_AND_ESP32` | The rings on a Nano (or Uno), the scenes on an ESP32. Upload the same sketch to both: each board takes its own job, and the IDE's output says which (`Building the RINGS BOARD` or `Building the SCENES BOARD`) |
+| `RINGS_BOARD`, `SCENES_BOARD` | Any other pair of boards: set each board's copy to its job by hand |
+
+The rings board ignores the scenes, the clock module, the button and Wi-Fi; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both.
 
 **Wiring the link:**
 
