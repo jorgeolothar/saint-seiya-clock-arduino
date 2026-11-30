@@ -141,7 +141,7 @@ static void checkScenes() {
   check(onAtIs(spotlight, clockTime(0, 30, 0), "...11"), "00:30: hour 12");
   check(onAtIs(spotlight, clockTime(12, 30, 0), "...11"), "12:30: hour 12 again");
   check(onAtIs(spotlight, clockTime(13, 30, 0), "1...1"), "13:30: the second cycle of the day");
-  check(onAtIs(spotlight, clockTime(1, 30, 0), "11111", true), "ALL_GROUPS_ON turns every group on");
+  check(onAtIs(spotlight, clockTime(1, 30, 0), "11111", true), "allOn (All on) turns every group on");
 
   printf("FILL:\n");
   check(onAtIs(fill, clockTime(2, 30, 0), "11..1"), "02:30: hours 1 and 2 stay on");
@@ -832,17 +832,17 @@ static uint8_t savedLightsInEeprom() {
 
 static void checkLights() {
   printf("The button's lights:\n");
-  check(nextLights(LIGHTS_NORMAL, true) == LIGHTS_TOUR && nextLights(LIGHTS_TOUR, true) == LIGHTS_SHOWCASE &&
-        nextLights(LIGHTS_SHOWCASE, true) == LIGHTS_CLOCK_ONLY && nextLights(LIGHTS_CLOCK_ONLY, true) == LIGHTS_OFF &&
-        nextLights(LIGHTS_OFF, true) == LIGHTS_NORMAL, "with scenes: Normal, Tour, Showcase, Clock only, Off, Normal");
-  check(nextLights(LIGHTS_NORMAL, false) == LIGHTS_OFF && nextLights(LIGHTS_OFF, false) == LIGHTS_NORMAL,
+  check(nextLights(LIGHTS_NORMAL, true) == LIGHTS_TOUR && nextLights(LIGHTS_TOUR, true) == LIGHTS_ALL_ON &&
+        nextLights(LIGHTS_ALL_ON, true) == LIGHTS_CLOCK_ONLY && nextLights(LIGHTS_CLOCK_ONLY, true) == LIGHTS_ALL_OFF &&
+        nextLights(LIGHTS_ALL_OFF, true) == LIGHTS_NORMAL, "with scenes: Normal, Tour, All on, Clock only, All off, Normal");
+  check(nextLights(LIGHTS_NORMAL, false) == LIGHTS_ALL_OFF && nextLights(LIGHTS_ALL_OFF, false) == LIGHTS_NORMAL,
         "without scenes: on and off, as before");
 
   const Scene &sanctuary = *SCENES[1];
   const CRGB *temples = sanctuary.leds;                   // Pisces 0-1 ... Scorpio 8-9, Libra 10-11 ... Taurus 20-21, Aries 22-23
   fakeMillis = 5000000;
   loop();
-  check(lights == LIGHTS_NORMAL, "it starts on Normal (START_ON)");
+  check(lights == START_LIGHTS && lights == LIGHTS_NORMAL, "it starts on START_LIGHTS: Normal");
   setTime(clockTime(0, 30, 0));                           // Aries' hour
   updateDisplay();
   check(lit(temples, 22, 2) && dark(temples, 0, 22), "Normal: Aries lit, the other temples not yet");
@@ -880,10 +880,10 @@ static void checkLights() {
 
   pressButton();                                          // Tour
   pressButton();
-  check(lights == LIGHTS_SHOWCASE && savedLightsInEeprom() == LIGHTS_SHOWCASE, "the next press: Showcase, remembered");
+  check(lights == LIGHTS_ALL_ON && savedLightsInEeprom() == LIGHTS_ALL_ON, "the next press: All on, remembered");
   setTime(clockTime(0, 30, 0));
   updateDisplay();
-  check(lit(temples, 0, sanctuary.ledCount), "Showcase: every temple on");
+  check(lit(temples, 0, sanctuary.ledCount), "All on: every temple on");
 
   pressButton();
   check(lights == LIGHTS_CLOCK_ONLY && savedLightsInEeprom() == LIGHTS_CLOCK_ONLY, "then Clock only, remembered");
@@ -894,10 +894,10 @@ static void checkLights() {
   check(scenesDark && !dark(leds[0], 0, LED_PER_RING), "Clock only: every scene dark, the ring on");
 
   pressButton();
-  check(lights == LIGHTS_OFF && savedLightsInEeprom() == LIGHTS_CLOCK_ONLY, "then Off, not remembered");
+  check(lights == LIGHTS_ALL_OFF && savedLightsInEeprom() == LIGHTS_ALL_OFF, "then All off, remembered too");
   unsigned long shows = FastLED.shows;
   for (int i = 0; i < 100; i++) { fakeMillis += 10; loop(); }
-  check(FastLED.shows == shows, "Off: no frames sent");
+  check(FastLED.shows == shows, "All off: no frames sent");
   pressButton();
   check(lights == LIGHTS_NORMAL && savedLightsInEeprom() == LIGHTS_NORMAL, "and back to Normal");
 
@@ -909,23 +909,38 @@ static void checkLights() {
   loop();
   check(lights == LIGHTS_NORMAL, "holding the button leaves the lights alone");
 
+  pickLights(LIGHTS_ALL_ON);                              // As the web page does
+  pickLights(LIGHTS_TOUR);
+  check(lights == LIGHTS_TOUR && savedLightsInEeprom() == LIGHTS_ALL_ON,
+        "the page: a tour from All on, and All on stays remembered");
+  fakeMillis = tourStart + TOUR_MS + FRAME_MS;
+  loop();
+  check(lights == LIGHTS_ALL_ON, "after the tour: back to All on, the lights before it");
+  pickLights(LIGHTS_NORMAL);
+
   SavedChoice saved;
   EEPROM.get(0, saved);
-  saved.lights = LIGHTS_SHOWCASE;
+  saved.lights = LIGHTS_ALL_ON;
   EEPROM.put(0, saved);
   savedLights = LIGHTS_NORMAL;
   loadChoice();
-  check(savedLights == LIGHTS_SHOWCASE, "Showcase comes back after unplugging");
+  check(savedLights == LIGHTS_ALL_ON, "All on comes back after unplugging");
   saved.lights = LIGHTS_TOUR;
   EEPROM.put(0, saved);
   savedLights = LIGHTS_NORMAL;
   loadChoice();
-  check(savedLights == LIGHTS_NORMAL, "a tour or Off never comes back: Normal");
+  check(savedLights == LIGHTS_NORMAL, "a tour never comes back: the lights before it");
+  saved.lights = LIGHTS_ALL_OFF;
+  EEPROM.put(0, saved);
+  savedLights = LIGHTS_NORMAL;
+  loadChoice();
+  check(savedLights == LIGHTS_ALL_OFF, "All off comes back after unplugging");
+  savedLights = LIGHTS_NORMAL;
   saved.uploadId++;
   saved.lights = LIGHTS_CLOCK_ONLY;
   EEPROM.put(0, saved);
   loadChoice();
-  check(savedLights == LIGHTS_NORMAL, "a new upload starts on Normal");
+  check(savedLights == LIGHTS_NORMAL, "a new upload ignores the saved choice");
   for (int ring = 0; ring < NUM_CLOCKS; ring++) {        // Undo the long press
     currentFlame[ring][0] = CLOCKS[ring].flame[0];
     currentFlame[ring][1] = CLOCKS[ring].flame[1];

@@ -79,15 +79,17 @@ At about 3:30 in the afternoon:
   | | Rings | Scenes |
   |---|---|---|
   | **Normal** | The time | Each group in its hour |
-  | **Tour** | Hours rings go round a whole day in 2 minutes, from midnight: they light up, then count down | The scenes run through the same day with them. Then back to Normal by itself |
-  | **Showcase** | The time | Every group on |
+  | **Tour** | Hours rings go round a whole day in 2 minutes, from midnight: they light up, then count down | The scenes run through the same day with them. Then back to the lights before it, by itself |
+  | **All on** | The time | Every group on |
   | **Clock only** | The time | Off |
-  | **Off** | Off | Off |
+  | **All off** | Off | Off |
 
 - **Hold for 1 second** → changes the flame you see moving to the **next flame**.
   - Each ring shows the new flame's number like the hours on a clock: flame 3 lights the LEDs at 1, 2 and 3 o'clock.
   - Hold again for the next one.
-- The clock remembers the flame, and Normal, Showcase or Clock only, even when unplugged. The tour's length is `TOUR_SECONDS` in **PART 3** (120 as the sketch comes).
+- The clock remembers the flame and the lights (all but the tour), even when unplugged. The tour's length is `TOUR_SECONDS` in **PART 3** (120 as the sketch comes).
+
+**No button?** The lights start as `START_LIGHTS` in **PART 1**: `LIGHTS_NORMAL`, `LIGHTS_ALL_ON` (every scene group on, handy for checking the wiring), `LIGHTS_CLOCK_ONLY` or `LIGHTS_ALL_OFF`. On an ESP32 with Wi-Fi, a [web page](#-wi-fi-controls-and-uploads-optional) has the same controls, for any phone or computer on your Wi-Fi.
 
 </details>
 
@@ -101,7 +103,7 @@ At about 3:30 in the afternoon:
    | [Flames.h](FlameClock/Flames.h) | The clock's flames. |
    | [Colors.h](FlameClock/Colors.h) | The named colors the flames use. |
    | [Scenes.h](FlameClock/Scenes.h), [SceneLooks.h](FlameClock/SceneLooks.h) | Optional scenes, switched off. See [SCENES.md](SCENES.md). |
-   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h), [WifiUploads.h](FlameClock/WifiUploads.h) | The building blocks. No need to open them. |
+   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h), [WebPage.h](FlameClock/WebPage.h) | The building blocks. No need to open them. |
 
 2. Install the libraries (see [Wiring and Libraries](#-wiring-and-libraries)).
 3. Open **FlameClock.ino** in the Arduino IDE. The other files show up as tabs.
@@ -356,12 +358,12 @@ On an ESP32-C3, the sketch comes set to these pins:
 
 </details>
 
-## 📶 Wi-Fi Uploads (optional)
+## 📶 Wi-Fi Controls and Uploads (optional)
 
-On an ESP32, the sketch can take new uploads over Wi-Fi, from a page in your browser, so a scenes board on a shelf never needs a USB cable again.
+On an ESP32, the sketch can serve a web page with the button's controls, for any phone or computer on your Wi-Fi, and take new uploads over Wi-Fi, so a board on a shelf never needs a USB cable again.
 
 <details>
-<summary>Show how to upload over Wi-Fi</summary>
+<summary>Show how to set up the web page</summary>
 
 1. Turn on `USE_WIFI` in **PART 1**.
 2. Make a tab called `secrets.h` (the **⋯** at the right of the tabs → **New Tab**) with your Wi-Fi's name and password, and a password you make up for uploads:
@@ -374,8 +376,14 @@ On an ESP32, the sketch can take new uploads over Wi-Fi, from a page in your bro
 
    Keep `secrets.h` to yourself: leave it out when you share the sketch. This repository ignores it.
 3. Upload over USB once.
-4. From then on, open **http://SaintSeiya.local** in a browser, with the user name `upload` and your upload password. The page shows when the running sketch was uploaded.
-5. To upload a new sketch: in the Arduino IDE, **Sketch → Export Compiled Binary**, then pick `FlameClock.ino.bin` from the `build` folder inside the sketch's folder, and press **Upload**.
+4. From then on, open **http://SaintSeiya.local** in a browser, on a computer or a phone.
+
+**The controls** work like the button, and anyone on your Wi-Fi can use them:
+
+- **Normal, Tour, All on, Clock only, All off:** the lights. The one showing is highlighted.
+- **Next flame:** like holding the button.
+
+**Uploads** need the user name `upload` and your upload password. Under **Upload a new sketch**, the page shows when the running sketch was uploaded. In the Arduino IDE, **Sketch → Export Compiled Binary**, then pick `FlameClock.ino.bin` from the `build` folder inside the sketch's folder, and press **Upload**.
 
 **Good to know:**
 
@@ -419,7 +427,7 @@ With top LED set to `1`, the single LED in the 1st flame's color should be at 12
 ### 🩺 Troubleshooting
 
 - **Nothing lights up:** check the 5V, GND and DIN wires. Press the button, in case the clock is off.
-- **The scenes stay dark:** press the button until they come back. **Clock only** and **Off** turn them off.
+- **The scenes stay dark:** press the button until they come back. **Clock only** and **All off** turn them off.
 - **Red and green look swapped:** change `COLOR_ORDER` to `RGB` in **PART 3**.
 - **The first LED keeps blinking red:** the clock module wasn't found. Check its SDA and SCL wires.
 - **The flame starts in the wrong place:** see [Finding the top LED](#-finding-the-top-led) above.
@@ -440,7 +448,7 @@ The original sketch comes with the 3D model: [🧩 **Saint Seiya Clock on MakerW
 - **10 built-in flames**, and you can make your own with named colors
 - **Rainbow flames** that color each LED by its place on the ring
 - Holding the button **switches flames**, and the choice is remembered when unplugged
-- With scenes, the button also picks a **tour** of a whole day in 2 minutes, a **showcase** of every group, or the **clock only**
+- With scenes, the button also picks a **tour** of a whole day in 2 minutes, **all on**, every group lit,, or the **clock only**
 - The LEDs can **dim at night**, between two times you pick
 - Can operate **without an RTC module**, using a built-in software clock
 - **Test modes** for checking colors, timing and the top LED, and a sped-up day for demos

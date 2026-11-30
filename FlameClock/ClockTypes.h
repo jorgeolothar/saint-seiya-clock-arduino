@@ -54,16 +54,16 @@ enum Behavior {
 // ---- What the button picks: a short press moves to the next one ----
 enum Lights : uint8_t {
   LIGHTS_NORMAL,      // The clock, and the scenes in their hours
-  LIGHTS_TOUR,        // A whole day, rings and scenes, in TOUR_SECONDS, then back to normal
-  LIGHTS_SHOWCASE,    // Every group of every scene on
+  LIGHTS_TOUR,        // A whole day, rings and scenes, in TOUR_SECONDS, then back to the lights before it
+  LIGHTS_ALL_ON,      // Every group of every scene on
   LIGHTS_CLOCK_ONLY,  // The scenes off
-  LIGHTS_OFF,         // Everything off
+  LIGHTS_ALL_OFF,     // Everything off
   LIGHTS_COUNT        // How many there are
 };
 
 // The one after 'now'. Without scenes, only normal and off.
 inline Lights nextLights(Lights now, bool haveScenes) {
-  if (!haveScenes) return now == LIGHTS_OFF ? LIGHTS_NORMAL : LIGHTS_OFF;
+  if (!haveScenes) return now == LIGHTS_ALL_OFF ? LIGHTS_NORMAL : LIGHTS_ALL_OFF;
   return (Lights)((now + 1) % LIGHTS_COUNT);
 }
 

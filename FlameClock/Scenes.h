@@ -84,10 +84,6 @@
 #include "Flames.h"
 #include "SceneLooks.h"
 
-// Turn every group of every scene on, whatever the hour? Handy for
-// checking the wiring. true = yes, false = no (the normal setting)
-const bool ALL_GROUPS_ON = false;
-
 // ---------------------------------------------------------------------
 //  DEMO: one LED for each effect, and 4 for FLOW, always on: 12 LEDs.
 //  Wire a 12-LED ring or strip to A3 and switch it on to see them all.
