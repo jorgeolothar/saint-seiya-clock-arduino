@@ -13,7 +13,7 @@ test/run.sh main~2     # compare with another commit, branch or tag
 
 ## What they do
 
-**Regression.** Builds the sketch twice, once as it is in the last commit and once as it is in your folder, and compares the LED colors. Both copies get rings 2 and 3 switched on, so hours, minutes and seconds rings are all tested. Each copy draws:
+**Regression.** Builds the sketch twice, once as it is in the last commit and once as it is in your folder, and compares the LED colors. Both copies get a minutes ring and a seconds ring added, so hours, minutes and seconds rings are all tested. Each copy draws:
 
 - every pair of flames in `FLAME_LIST`, on every ring,
 - at the start of each step and each eighth of a step, over two laps,

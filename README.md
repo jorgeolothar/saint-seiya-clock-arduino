@@ -115,11 +115,11 @@ In **PART 1** of `FlameClock.ino`, write one line for each LED ring (1 to 4 ring
 const Clock CLOCKS[] = {
   { SHOW_HOURS,   COOL,         EMBER,         1 },   // the Sanctuary Fire Clock
   { SHOW_MINUTES, SPARK,        SPARK,         1 },   // a spark jumps every 5 minutes
-  { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 4 },   // a rainbow fills and burns out every 2 minutes
+  { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 1 },   // a rainbow fills and burns out every 2 minutes
 };
 ```
 
-The sketch comes with the minutes and seconds rings turned off (two slashes in front of their lines). Remove the slashes to use them.
+The sketch comes with the hours ring only. The comments in **PART 1** have these lines to copy, with what each ring shows.
 
 Each line is: **what it shows**, **1st flame**, **2nd flame**, **top LED**.
 

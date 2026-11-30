@@ -11,10 +11,14 @@ repo="$(cd "$here/.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-# Switches on rings 2 and 3 in a copy of the sketch, so hours, minutes and
-# seconds rings are all tested
+# Adds a minutes ring and a seconds ring (turned: top LED 4) to a copy of
+# the sketch, so hours, minutes and seconds rings are all tested. Older
+# sketches had them as lines with slashes in front: those are switched on.
 enable_rings() {
   sed -i 's#^  // { SHOW_MINUTES#  { SHOW_MINUTES#; s#^  // { SHOW_SECONDS#  { SHOW_SECONDS#' "$1/FlameClock.ino"
+  if ! grep -q '^  { SHOW_MINUTES' "$1/FlameClock.ino"; then
+    sed -i '/^const Clock CLOCKS\[\] = {/,/^};/ s#^};#  { SHOW_MINUTES, SPARK,        SPARK,         1 },\n  { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 4 },\n};#' "$1/FlameClock.ino"
+  fi
 }
 
 # build <test file> <sketch folder> <program to make>
