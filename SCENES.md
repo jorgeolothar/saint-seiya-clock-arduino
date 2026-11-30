@@ -20,11 +20,11 @@ With scenes, a short press of the clock's button moves to the next of these, the
 |---|---|
 | **Normal** | Each group lights in its hour |
 | **Tour** | A whole day, from midnight, in 2 minutes: the scenes run through their hours, and the hours rings light up and count down with them. A 12-hour scene runs twice, an 8-hour scene 3 times, and a `FILL_AND_EMPTY` Sanctuary fills and empties once. Then back to Normal by itself. Looks keep their own speed |
-| **Showcase** | Every group of every scene on |
+| **All on** | Every group of every scene on |
 | **Clock only** | The scenes are off, the rings show the time |
-| **Off** | Everything off |
+| **All off** | Everything off |
 
-The clock remembers Normal, Showcase or Clock only, even when unplugged. Set the tour's length with `TOUR_SECONDS` in **PART 3** of `FlameClock.ino`.
+The clock remembers the lights (all but the tour), even when unplugged. Set the tour's length with `TOUR_SECONDS` in **PART 3** of `FlameClock.ino`.
 
 ## 🎬 The demo
 
@@ -119,7 +119,7 @@ const Lighting SANCTUARY_LIGHTING = FILL_AND_EMPTY;
   { SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW, OFF,      4000,     REPEAT },   // Athena's temple
 ```
 
-`ALL_GROUPS_ON`, at the top of `Scenes.h`, turns every group of every scene on, whatever the hour, like the button's **Showcase** but in every mode. It's handy for checking the wiring. Set it back to `false` when you're done.
+To check the wiring, the button's **All on** turns every group of every scene on, whatever the hour. Without a button, set `START_LIGHTS = LIGHTS_ALL_ON` in **PART 1** of `FlameClock.ino`.
 
 </details>
 
@@ -416,7 +416,7 @@ If the clock resets by itself or the LEDs show garbage, memory may be running ou
 <summary>Show fixes for common problems</summary>
 
 - **The sketch doesn't compile: "... shares its pin":** two scenes, or a scene and a ring or the button, are set to the same pin. Only one of them would light, so give each its own pin.
-- **A scene stays dark:** press the button until the scenes come back: **Clock only** and **Off** turn them off. Then check that its `#define USE_...` line has no slashes in front. Press the button for **Showcase** to rule out the hour.
+- **A scene stays dark:** press the button until the scenes come back: **Clock only** and **All off** turn them off. Then check that its `#define USE_...` line has no slashes in front. Press the button for **All on** to rule out the hour.
 - **Red and green look swapped:** change the scene's `..._ORDER`: `RGB` for 5mm LEDs, `GRB` for strips and rings. A group showing `SOLID` should look amber, not green.
 - **Colors flicker or the chain shows random colors:** check the 330 Ω resistor and that the scene's GND is joined to the Arduino's GND. Try `PL9823` or `APA106` as the scene's `..._CHIP`.
 - **The wrong group lights up:** the lines in `Scenes.h` must be in the order the LEDs are wired, with the right number of LEDs per group.

@@ -26,16 +26,18 @@
 //                         Tour ........ a whole day, midnight to
 //                                       midnight, in 2 minutes: hours
 //                                       rings and every scene. Then back
-//                                       to Normal by itself.
-//                         Showcase .... every group of every scene on
+//                                       to the lights before it.
+//                         All on ...... every group of every scene on
 //                         Clock only .. the scenes off
-//                         Off ......... everything off
+//                         All off ..... everything off
 //    Hold 1 second .... changes the flame you see moving to the next one.
 //                       Each ring then shows the flame's number like the
 //                       hours on a clock: flame 3 lights 1, 2 and 3 o'clock.
 //                       Hold again for the next one.
-//    The clock remembers the flame and the Normal, Showcase or Clock only
-//    choice, even when unplugged.
+//    The clock remembers the flame and the lights (all but the tour), even
+//    when unplugged.
+//    No button? The lights start as START_LIGHTS (PART 1). On an ESP32
+//    with Wi-Fi, a web page has the same controls (USE_WIFI, PART 1).
 //
 //  SCENES (optional, all switched off)
 //  The Arduino can also light scenes: groups of LEDs, like the temples
@@ -77,7 +79,7 @@
 //    Power.h .......... the power limit
 //    ClockModule.h .... reads and sets the clock module's time
 //    Link.h ........... joins a clock split over two boards
-//    WifiUploads.h .... uploads over Wi-Fi, on an ESP32
+//    WebPage.h ........ the web page: controls and uploads, on an ESP32
 //
 // =====================================================================
 
@@ -128,8 +130,17 @@ const Clock CLOCKS[] = {
   { SHOW_HOURS,   COOL,         EMBER,         1 },
 };
 
-// Turn on by itself when plugged in? true = yes, false = wait for the button
-const bool START_ON = true;
+// What the lights show after an upload:
+//   LIGHTS_NORMAL ....... the clock, and the scenes in their hours
+//   LIGHTS_ALL_ON ....... the clock, and every group of every scene on
+//                         (handy for checking the wiring)
+//   LIGHTS_CLOCK_ONLY ... the scenes off
+//   LIGHTS_ALL_OFF ...... everything off, until the button or the web
+//                         page turns it on
+// The lights stay as they are until the button or the web page changes
+// them. After unplugging or a power cut, the clock comes back to their
+// last choice (REMEMBER_CHOICES, PART 3).
+const Lights START_LIGHTS = LIGHTS_NORMAL;
 
 // Do you have a clock module (RTC)? It keeps the real time, even
 // while the clock is unplugged.
@@ -157,8 +168,8 @@ const bool START_ON = true;
 // plus GND (see "Two Boards" in the README).
 #define CLOCK_BOARDS ONE_BOARD
 
-// Upload over Wi-Fi? Only on an ESP32: handy for a board that's out of
-// reach of your computer.
+// Wi-Fi? Only on an ESP32: a web page with the button's controls, for
+// any phone or computer on your Wi-Fi, and uploads over Wi-Fi.
 //   No ... leave the next line as it is.
 //   Yes .. remove the two slashes at the start of the next line, and read
 //          the Wi-Fi notes in PART 4.
@@ -222,8 +233,8 @@ const uint32_t ACCELERATED_SPEED = 60;
 // The scenes follow these modes too: MODE_ACCELERATED runs through
 // their hours faster (their looks keep their own speed),
 // MODE_COLOR_TEST shows every group's look, first color, and
-// MODE_FREEZE holds them still. ALL_GROUPS_ON in Scenes.h turns every
-// group on.
+// MODE_FREEZE holds them still. START_LIGHTS = LIGHTS_ALL_ON (PART 1)
+// turns every group on.
 
 // =====================================================================
 //  PART 3: MORE SETTINGS
@@ -263,10 +274,10 @@ const unsigned long DEBOUNCE_MS = 40;         // Ignore shorter presses (button 
 // How long the button's tour of a whole day takes, in seconds
 const uint16_t TOUR_SECONDS = 120;
 
-// Remember the flames and lights picked with the button when unplugged?
-// true = yes, false = no. Uploading a changed sketch always goes back to
-// the flames in PART 1, and to Normal.
-const bool REMEMBER_BUTTON_CHOICES = true;
+// Remember the flames and lights picked with the button or the web page,
+// when unplugged? true = yes, false = no. Uploading a changed sketch
+// always goes back to the flames and START_LIGHTS in PART 1.
+const bool REMEMBER_CHOICES = true;
 
 // The LED rings
 #define COLOR_ORDER GRB     // If red and green look swapped, change to RGB
@@ -335,11 +346,14 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //
 //    Keep secrets.h to yourself: leave it out when you share the sketch.
 //  - Upload over USB once. After that, open http://SaintSeiya.local
-//    (NETWORK_NAME, PART 3) in a browser, with the user name "upload"
-//    and your upload password. The page shows when the running sketch
-//    was uploaded. To upload a new one: in the Arduino IDE, Sketch >
-//    Export Compiled Binary, then pick FlameClock.ino.bin from the build
-//    folder inside the sketch's folder, and press Upload.
+//    (NETWORK_NAME, PART 3) in a browser, on a computer or a phone.
+//  - The controls: the lights (Normal, Tour, All on, Clock only, All off)
+//    and Next flame, like the button. Anyone on your Wi-Fi can use them.
+//  - Uploads: "Upload a new sketch" asks for the user name "upload" and
+//    your upload password, and shows when the running sketch was
+//    uploaded. In the Arduino IDE, Sketch > Export Compiled Binary, then
+//    pick FlameClock.ino.bin from the build folder inside the sketch's
+//    folder, and press Upload.
 //  - If SaintSeiya.local doesn't open, use the board's address instead
 //    (your router lists it).
 //  - Your computer must be on the same network. Only 2.4 GHz Wi-Fi: an
@@ -349,7 +363,7 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //  - Nothing lights up: check the 5V, GND and DIN wires (DIN goes to pin
 //    D6 for ring 1). Press the button, in case the clock is off.
 //  - The scenes stay dark: press the button until they come back. Clock
-//    only and Off turn them off.
+//    only and All off turn them off.
 //  - Red and green look swapped: change COLOR_ORDER to RGB (PART 3).
 //  - The first LED keeps blinking red: the clock module was not found.
 //    Check its SDA (A4) and SCL (A5) wires, or put the two slashes back
@@ -395,7 +409,7 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 
 #include "ClockModule.h"
 #include "Link.h"
-#include "WifiUploads.h"
+#include "WebPage.h"
 
 #define MAX_RINGS 4
 #define LED_PER_RING 12   // The clock face needs exactly 12 LEDs per ring
@@ -514,6 +528,8 @@ static_assert(timesUsed(HADES_PIN) == 1, "HADES_PIN (Scenes.h) shares its pin wi
 #endif
 
 static_assert(NIGHT_PERCENT <= 100, "NIGHT_PERCENT (PART 1) goes up to 100");
+static_assert(START_LIGHTS < LIGHTS_COUNT && START_LIGHTS != LIGHTS_TOUR,
+              "START_LIGHTS (PART 1) must be LIGHTS_NORMAL, LIGHTS_ALL_ON, LIGHTS_CLOCK_ONLY or LIGHTS_ALL_OFF");
 static_assert(TOUR_SECONDS >= 1, "TOUR_SECONDS (PART 3) must be at least 1");
 const uint32_t TOUR_MS = TOUR_SECONDS * 1000UL;
 
@@ -521,8 +537,8 @@ const uint32_t TOUR_MS = TOUR_SECONDS * 1000UL;
 // PART 1, and the long press changes them.
 const Look *currentFlame[MAX_RINGS][2];
 
-Lights lights = LIGHTS_OFF;                 // What the button picked (setup picks the first)
-Lights savedLights = LIGHTS_NORMAL;         // The last Normal, Showcase or Clock only
+Lights lights = LIGHTS_ALL_OFF;             // What the button picked (setup picks the first)
+Lights savedLights = START_LIGHTS;          // The lights to come back to: all but the tour
 unsigned long tourStart = 0;                // When the tour started (millis)
 
 uint32_t countedTime = START_TIME % DAY_MS; // Time counted without an RTC (ms since midnight)
@@ -748,7 +764,7 @@ uint8_t nightBrightness(uint8_t level) {
 
 // Draws every ring and every scene
 void updateDisplay() {
-  if (lights == LIGHTS_TOUR && millis() - tourStart >= TOUR_MS) lights = LIGHTS_NORMAL;   // The tour is over
+  if (lights == LIGHTS_TOUR && millis() - tourStart >= TOUR_MS) lights = savedLights;    // The tour is over: back
   uint32_t ms = timeOfDay();
   for (int ring = 0; ring < NUM_CLOCKS; ring++) {
     if (BEHAVIOR == MODE_COLOR_TEST) drawColorTest(ring);
@@ -763,7 +779,7 @@ void updateDisplay() {
     uint32_t speed = (BEHAVIOR == MODE_ACCELERATED) ? ACCELERATED_SPEED : 1;
     uint32_t at = sceneTime(scene, ms, speed);
     drawScene(scene, at, speed, BEHAVIOR == MODE_FREEZE, BEHAVIOR == MODE_COLOR_TEST,
-              ALL_GROUPS_ON || lights == LIGHTS_SHOWCASE);
+              lights == LIGHTS_ALL_ON);
   }
   bool colorCheck = (BEHAVIOR == MODE_COLOR_TEST || BEHAVIOR == MODE_FREEZE);   // Never dimmed
   FastLED.setBrightness(nightBrightness(colorCheck ? 0 : nightLevel(ms)));
@@ -793,6 +809,10 @@ void waitTakingUploads(unsigned long ms) {
 // ring 1's, or on a scenes board the first scene's. With Wi-Fi, it still
 // takes uploads, so a fix can be uploaded from afar.
 void showRtcError() {
+#ifdef USE_WIFI
+  pageProblem = "The clock module wasn't found: check its wires (SDA, SCL, power), "
+                "or upload a sketch without USE_RTC. The first LED blinks red meanwhile.";
+#endif
   CRGB &led = (NUM_CLOCKS > 0 || NUM_SCENES == 0) ? leds[0][0] : SCENES[0]->leds[0];
   while (true) {
     led = CRGB::Red;
@@ -815,7 +835,7 @@ void showRtcError() {
 struct SavedChoice {
   uint16_t uploadId;
   uint8_t flameNumber[MAX_RINGS][2];   // Place in FLAME_LIST, 255 = as written in PART 1
-  uint8_t lights;                      // LIGHTS_NORMAL, LIGHTS_SHOWCASE or LIGHTS_CLOCK_ONLY
+  uint8_t lights;                      // All but LIGHTS_TOUR
 };
 
 uint16_t uploadId() {
@@ -834,7 +854,7 @@ int flameNumber(const Look *flame) {
 }
 
 void saveChoice() {
-  if (!REMEMBER_BUTTON_CHOICES) return;
+  if (!REMEMBER_CHOICES) return;
   SavedChoice saved;
   saved.uploadId = uploadId();
   for (int ring = 0; ring < MAX_RINGS; ring++) {
@@ -850,7 +870,7 @@ void saveChoice() {
 }
 
 void loadChoice() {
-  if (!REMEMBER_BUTTON_CHOICES) return;
+  if (!REMEMBER_CHOICES) return;
   SavedChoice saved;
   EEPROM.get(0, saved);
   if (saved.uploadId != uploadId()) return;   // New upload: keep the flames from PART 1, and Normal
@@ -860,9 +880,7 @@ void loadChoice() {
       if (number < FLAME_COUNT) currentFlame[ring][pass] = FLAME_LIST[number];
     }
   }
-  if (NUM_SCENES > 0 && (saved.lights == LIGHTS_SHOWCASE || saved.lights == LIGHTS_CLOCK_ONLY)) {
-    savedLights = (Lights)saved.lights;
-  }
+  if (saved.lights < LIGHTS_COUNT && saved.lights != LIGHTS_TOUR) savedLights = (Lights)saved.lights;
 }
 
 // ---------------------------------------------------------------------
@@ -909,14 +927,25 @@ void nextFlame() {
 // ---------------------------------------------------------------------
 //  BUTTON: short press = next lights, long press = next flame
 // ---------------------------------------------------------------------
-void nextLightsPressed() {
-  lights = nextLights(lights, NUM_SCENES > 0);
+// Changes the lights, from the button or the web page
+void pickLights(Lights picked) {
+  lights = picked;
   if (lights == LIGHTS_TOUR) startTour();
-  if (lights == LIGHTS_OFF) clearDisplay();
-  if (lights == LIGHTS_NORMAL || lights == LIGHTS_SHOWCASE || lights == LIGHTS_CLOCK_ONLY) {
+  if (lights == LIGHTS_ALL_OFF) clearDisplay();
+  if (lights != LIGHTS_TOUR) {
     savedLights = lights;                          // Remembered when unplugged
     saveChoice();
   }
+}
+
+void nextLightsPressed() {
+  pickLights(nextLights(lights, NUM_SCENES > 0));
+}
+
+// The next flame, from the button, the web page or the link
+void nextFlamePicked() {
+  nextFlame();
+  if (lights == LIGHTS_ALL_OFF) clearDisplay();
 }
 
 void handleButton() {
@@ -930,8 +959,7 @@ void handleButton() {
   }
   else if (pressed && buttonDown && !longPressDone && now - pressStartTime >= LONG_PRESS_MS) {
     longPressDone = true;                          // Held long enough: next flame
-    nextFlame();
-    if (lights == LIGHTS_OFF) clearDisplay();
+    nextFlamePicked();
   }
   else if (!pressed && buttonDown) {               // Button was released
     buttonDown = false;
@@ -954,7 +982,7 @@ void handleButton() {
 // Scenes board: sends the time and the button's choices
 void sendLink() {
   static unsigned long lastSent = 0;
-  static Lights lastLights = LIGHTS_OFF;
+  static Lights lastLights = LIGHTS_ALL_OFF;
   static uint8_t lastSteps = 0;
   unsigned long now = millis();
   if (now - lastSent < LINK_EVERY_MS && lights == lastLights && flameSteps == lastSteps) return;
@@ -986,12 +1014,9 @@ void readLink() {
     if (m.lights == LIGHTS_TOUR) tourStart = linkAt - m.tourMs;   // In step with the scenes board's tour
     if (m.lights != lights) {
       lights = (Lights)m.lights;
-      if (lights == LIGHTS_OFF) clearDisplay();
+      if (lights == LIGHTS_ALL_OFF) clearDisplay();
     }
-    if (linkHeard && isNewLongPress(m.flameSteps, flameSteps)) {
-      nextFlame();
-      if (lights == LIGHTS_OFF) clearDisplay();
-    }
+    if (linkHeard && isNewLongPress(m.flameSteps, flameSteps)) nextFlamePicked();
     flameSteps = m.flameSteps;
     linkHeard = true;
   }
@@ -1040,7 +1065,7 @@ void setup() {
 #endif
   FastLED.setBrightness(BRIGHTNESS_PERCENT * 255 / 100);
 #ifdef USE_WIFI
-  wifiBegin(clearDisplay);                         // Dark while an upload arrives
+  wifiBegin(clearDisplay, NUM_SCENES > 0, NUM_CLOCKS > 0 || THIS_BOARD == SCENES_BOARD);   // Dark while an upload arrives
 #endif
 
 #ifdef USE_RTC
@@ -1062,7 +1087,10 @@ void setup() {
     currentFlame[ring][1] = CLOCKS[ring].flame[1];
   }
   loadChoice();
-  lights = START_ON ? savedLights : LIGHTS_OFF;
+  if (NUM_SCENES == 0 && (savedLights == LIGHTS_ALL_ON || savedLights == LIGHTS_CLOCK_ONLY)) {
+    savedLights = LIGHTS_NORMAL;                   // Those need scenes
+  }
+  lights = savedLights;
 
   if (THIS_BOARD != RINGS_BOARD) pinMode(BUTTON_PIN, INPUT_PULLUP);   // Button input with internal pull-up
   lastTick = millis();
@@ -1089,7 +1117,7 @@ void loop() {
   if (now - frameStart < FRAME_MS) return;         // Not time yet
   frameStart = (now - frameStart < 2 * FRAME_MS) ? frameStart + FRAME_MS : now;
 
-  if (lights != LIGHTS_OFF) {
+  if (lights != LIGHTS_ALL_OFF) {
     updateDisplay();                               // Redraw every frame so flames keep flickering
   }
 }
