@@ -774,17 +774,31 @@ void clearDisplay() {
 }
 
 #ifdef USE_RTC
+// Waits. With Wi-Fi, the upload page still answers meanwhile.
+void waitTakingUploads(unsigned long ms) {
+#ifdef USE_WIFI
+  unsigned long start = millis();
+  while (millis() - start < ms) {
+    wifiLoop();
+    delay(1);
+  }
+#else
+  delay(ms);
+#endif
+}
+
 // Blinks the first LED red forever, to tell you the RTC was not found:
-// ring 1's, or on a scenes board the first scene's
+// ring 1's, or on a scenes board the first scene's. With Wi-Fi, it still
+// takes uploads, so a fix can be uploaded from afar.
 void showRtcError() {
   CRGB &led = (NUM_CLOCKS > 0 || NUM_SCENES == 0) ? leds[0][0] : SCENES[0]->leds[0];
   while (true) {
     led = CRGB::Red;
     showLeds();
-    delay(300);
+    waitTakingUploads(300);
     led = CRGB::Black;
     showLeds();
-    delay(300);
+    waitTakingUploads(300);
   }
 }
 #endif
