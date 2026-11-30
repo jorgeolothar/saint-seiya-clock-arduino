@@ -321,8 +321,10 @@ Everything you'd ever change (the scenes, the time, daylight saving) is then on 
 
 | Scenes board | Rings board |
 |---|---|
-| Link pin: TX (D1) on a Nano, `LINK_PIN_ESP32` (GPIO 21) on an ESP32 | RX (D0), through a 1 kΩ resistor |
+| Link pin: TX (D1) on a Nano, `LINK_PIN_ESP32` (GPIO 21) on an ESP32 | RX (D0), through a Schottky diode (1N5817 or 1N5819), **band toward the scenes board** |
 | GND | GND |
+
+The diode lets the scenes board pull RX low for each "0", and the rings board holds it high the rest of the time. An ESP32's 3.3V signal then works on a 5V Nano, without the Nano's USB chip fighting it. A 1 kΩ resistor instead of the diode worked on an Uno.
 
 On an ESP32-C3, the sketch comes set to these pins:
 

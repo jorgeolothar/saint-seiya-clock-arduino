@@ -943,6 +943,7 @@ void setup() {
   Serial1.begin(LINK_BAUD, SERIAL_8N1, LINK_PIN, -1);
 #elif THIS_BOARD != ONE_BOARD
   Serial.begin(LINK_BAUD);
+  if (THIS_BOARD == RINGS_BOARD) pinMode(0, INPUT_PULLUP);   // RX stays high between the link's zeros
 #endif
 
   // One data pin per ring
