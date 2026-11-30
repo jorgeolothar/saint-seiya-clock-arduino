@@ -1060,6 +1060,11 @@ static void checkLink() {
   LinkFollower atMidnight;
   atMidnight.confirm(beforeMidnight, DAY_MS);
   check(atMidnight.confirm(afterMidnight, DAY_MS), "across midnight, the time still agrees");
+
+  check(isNewLongPress(1, 0) && isNewLongPress(4, 3), "a long press counts one on");
+  check(nextFlameStep(255) == 1 && isNewLongPress(1, 255), "after 255 the count goes on at 1, never 0");
+  check(!isNewLongPress(0, 7) && !isNewLongPress(0, 255), "the scenes board starting again (0) is not a long press");
+  check(!isNewLongPress(5, 3) && !isNewLongPress(3, 3), "a count that jumps, or stays, is not a long press");
 }
 
 int main() {

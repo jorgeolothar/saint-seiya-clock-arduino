@@ -59,6 +59,18 @@ inline void linkPack(const LinkMessage &m, uint8_t out[LINK_SIZE]) {
   out[13] = (uint8_t)(check >> 8);
 }
 
+// The scenes board counts long presses 1, 2 ... 255, then 1 again. It
+// starts at 0, which no long press gives: when the scenes board starts
+// again (a new upload, or a power cut on its own), the rings board
+// doesn't take it for a long press.
+inline uint8_t nextFlameStep(uint8_t steps) { return steps == 255 ? 1 : steps + 1; }
+
+// Rings board: is 'heard' one long press on from 'before'? A start
+// again (0), or a count that jumps, only brings the count up to date.
+inline bool isNewLongPress(uint8_t heard, uint8_t before) {
+  return heard != 0 && heard == nextFlameStep(before);
+}
+
 // Reads the link a byte at a time. feed() returns true when a whole
 // message has arrived and checks out; it is then in 'message'.
 struct LinkReader {

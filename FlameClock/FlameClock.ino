@@ -818,7 +818,7 @@ void showFlameNumbers(const Look *const flame[], const int number[]) {
 
 // The flame moving right now on each ring becomes the next one in FLAME_LIST
 void nextFlame() {
-  flameSteps++;                                    // A scenes board sends it on to the rings board
+  flameSteps = nextFlameStep(flameSteps);          // A scenes board sends it on to the rings board
   if (NUM_CLOCKS == 0) return;
   uint32_t ms = timeOfDay();
   const Look *shown[MAX_RINGS];
@@ -918,8 +918,7 @@ void readLink() {
       lights = (Lights)m.lights;
       if (lights == LIGHTS_OFF) clearDisplay();
     }
-    if (linkHeard && m.flameSteps != flameSteps) {
-      flameSteps = m.flameSteps - 1;               // nextFlame() counts it
+    if (linkHeard && isNewLongPress(m.flameSteps, flameSteps)) {
       nextFlame();
       if (lights == LIGHTS_OFF) clearDisplay();
     }
