@@ -6,11 +6,13 @@
 //  FlameClock.ino): the scenes board sends the time and the button's
 //  choices to the rings board, over one wire, a few times a second.
 //
-//  A message is 13 bytes: two start bytes, the time, the lights, how far
-//  the tour is, how many times the button was held, and a check byte.
-//  The rings board can't listen while it sends colors to its LEDs, so
-//  bytes get lost now and then: a message that doesn't check out is
-//  dropped, and the next one takes its place.
+//  A message is 14 bytes: two start bytes, the time, the lights, how far
+//  the tour is, how many times the button was held, and a check number
+//  (a CRC). The rings board can't listen while it sends colors to its
+//  LEDs, so bytes get lost now and then: a message that doesn't check
+//  out is dropped, and the next one takes its place. And the rings board
+//  only acts on a message that agrees with the one before it, so a
+//  garbled message that happens to check out can't change anything.
 //
 //  Keep this file in the same folder as FlameClock.ino. The Arduino IDE
 //  shows it as a tab. You do not need to change anything here.
@@ -23,7 +25,7 @@
 
 const unsigned long LINK_BAUD = 115200;
 const unsigned long LINK_EVERY_MS = 200;   // How often the scenes board sends
-const uint8_t LINK_SIZE = 13;
+const uint8_t LINK_SIZE = 14;
 const uint8_t LINK_START1 = 0xF1;
 const uint8_t LINK_START2 = 0xC5;
 
@@ -34,10 +36,15 @@ struct LinkMessage {
   uint8_t flameSteps;    // Counts long presses: each new one is the next flame
 };
 
-inline uint8_t linkCheck(const uint8_t *bytes) {   // Over bytes 2 to 11
-  uint8_t sum = 0x5A;
-  for (uint8_t i = 2; i < LINK_SIZE - 1; i++) sum = (uint8_t)((sum << 1 | sum >> 7) ^ bytes[i]);
-  return sum;
+// The check number: a CRC-16 (CCITT) over bytes 2 to 11. It catches any
+// one damaged byte, and lets about 1 in 65,000 other garbles through.
+inline uint16_t linkCheck(const uint8_t *bytes) {
+  uint16_t crc = 0xFFFF;
+  for (uint8_t i = 2; i < LINK_SIZE - 2; i++) {
+    crc ^= (uint16_t)bytes[i] << 8;
+    for (uint8_t bit = 0; bit < 8; bit++) crc = (crc & 0x8000) ? (uint16_t)(crc << 1 ^ 0x1021) : (uint16_t)(crc << 1);
+  }
+  return crc;
 }
 
 inline void linkPack(const LinkMessage &m, uint8_t out[LINK_SIZE]) {
@@ -47,7 +54,9 @@ inline void linkPack(const LinkMessage &m, uint8_t out[LINK_SIZE]) {
   out[6] = m.lights;
   for (uint8_t i = 0; i < 4; i++) out[7 + i] = (uint8_t)(m.tourMs >> (8 * i));
   out[11] = m.flameSteps;
-  out[12] = linkCheck(out);
+  uint16_t check = linkCheck(out);
+  out[12] = (uint8_t)check;
+  out[13] = (uint8_t)(check >> 8);
 }
 
 // Reads the link a byte at a time. feed() returns true when a whole
@@ -65,7 +74,7 @@ struct LinkReader {
     bytes[count++] = b;
     if (count < LINK_SIZE) return false;
     count = 0;
-    if (bytes[LINK_SIZE - 1] != linkCheck(bytes)) {
+    if ((bytes[12] | (uint16_t)bytes[13] << 8) != linkCheck(bytes)) {
       // A byte went missing: the next message may already have started
       // in these bytes. Keep it, from its start.
       for (uint8_t i = 1; i < LINK_SIZE; i++) {
@@ -89,5 +98,23 @@ struct LinkReader {
     if (m.time >= dayMs || m.lights >= lightsCount) return false;   // Makes no sense: dropped
     message = m;
     return true;
+  }
+};
+
+// Rings board: a message is used only when it agrees with the one before
+// it: the same lights and long presses, the time about one message
+// later, and the tour too. confirm() returns true for those.
+struct LinkFollower {
+  LinkMessage last;
+  bool haveLast = false;
+
+  bool confirm(const LinkMessage &m, uint32_t dayMs) {
+    const uint32_t CLOSE_MS = 2000;
+    bool agrees = haveLast && m.lights == last.lights && m.flameSteps == last.flameSteps &&
+                  (m.time + dayMs - last.time) % dayMs < CLOSE_MS &&       // Moved on a little (across midnight too)
+                  m.tourMs - last.tourMs < CLOSE_MS;
+    last = m;
+    haveLast = true;
+    return agrees;
   }
 };
