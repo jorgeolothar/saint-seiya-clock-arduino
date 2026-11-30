@@ -77,6 +77,7 @@
 //    Power.h .......... the power limit
 //    ClockModule.h .... reads and sets the clock module's time
 //    Link.h ........... joins a clock split over two boards
+//    WifiUploads.h .... uploads over Wi-Fi, on an ESP32
 //
 // =====================================================================
 
@@ -146,8 +147,17 @@ const bool START_ON = true;
 //                    them to the rings board; its CLOCKS are ignored.
 // Pins that differ between a Nano and an ESP32 are written as
 // NANO_OR_ESP32(Nano pin, ESP32 pin), so both boards can share these
-// settings.
+// settings. With a Nano for the rings and an ESP32 for the scenes, the
+// board can pick its own job, so one copy uploads unchanged to both:
+//   #define THIS_BOARD NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)
 #define THIS_BOARD ONE_BOARD
+
+// Upload over Wi-Fi? Only on an ESP32: handy for a board that's out of
+// reach of your computer.
+//   No ... leave the next line as it is.
+//   Yes .. remove the two slashes at the start of the next line, and read
+//          the Wi-Fi notes in PART 4.
+// #define USE_WIFI
 
 // Dim the LEDs at night? From NIGHT_START to MORNING_START, the rings
 // and scenes dim to this % of their brightness (BRIGHTNESS_PERCENT, in
@@ -270,6 +280,11 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 // the rings board.
 #define LINK_PIN_ESP32 21
 
+// Wi-Fi (PART 1), on an ESP32
+#define NETWORK_NAME "flameclock"     // The board's name on your Wi-Fi: http://flameclock.local
+#define WIFI_POWER WIFI_POWER_8_5dBm  // How strongly it transmits. An ESP32-C3 Super Mini can't join
+                                      // at full power (WIFI_POWER_19_5dBm); others can go up to it.
+
 // The scenes' pins, chips and power limits are in Scenes.h
 
 // =====================================================================
@@ -304,6 +319,27 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //
 // #define USE_RTCLIB
 //
+//  WI-FI NOTES (only with USE_WIFI)
+//  - Make a tab called secrets.h (the "..." at the right of the tabs,
+//    then New Tab) with your Wi-Fi's name and password, and a password
+//    you make up for uploads:
+//
+//      const char *WIFI_NAME = "your Wi-Fi's name";
+//      const char *WIFI_PASSWORD = "your Wi-Fi's password";
+//      const char *UPLOAD_PASSWORD = "a password for uploads";
+//
+//    Keep secrets.h to yourself: leave it out when you share the sketch.
+//  - Upload over USB once. After that, open http://flameclock.local
+//    (NETWORK_NAME, PART 3) in a browser, with the user name "upload"
+//    and your upload password. The page shows when the running sketch
+//    was uploaded. To upload a new one: in the Arduino IDE, Sketch >
+//    Export Compiled Binary, then pick FlameClock.ino.bin from the build
+//    folder inside the sketch's folder, and press Upload.
+//  - If flameclock.local doesn't open, use the board's address instead
+//    (your router lists it).
+//  - Your computer must be on the same network. Only 2.4 GHz Wi-Fi: an
+//    ESP32 doesn't see 5 GHz networks.
+//
 //  TROUBLESHOOTING
 //  - Nothing lights up: check the 5V, GND and DIN wires (DIN goes to pin
 //    D6 for ring 1). Press the button, in case the clock is off.
@@ -333,6 +369,9 @@ const bool REMEMBER_BUTTON_CHOICES = true;
   #undef USE_POSEIDON
   #undef USE_HADES
   #undef USE_RTC
+  #ifndef ARDUINO_ARCH_ESP32
+    #undef USE_WIFI                    // A Nano has no Wi-Fi
+  #endif
 #endif
 #if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
   #error "THIS_BOARD (PART 1) must be ONE_BOARD, RINGS_BOARD or SCENES_BOARD"
@@ -340,6 +379,7 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 
 #include "ClockModule.h"
 #include "Link.h"
+#include "WifiUploads.h"
 
 #define MAX_RINGS 4
 #define LED_PER_RING 12   // The clock face needs exactly 12 LEDs per ring
@@ -969,6 +1009,9 @@ void setup() {
   FastLED.addLeds<HADES_CHIP, HADES_PIN, HADES_ORDER>(hadesLeds, hades.ledCount);
 #endif
   FastLED.setBrightness(BRIGHTNESS_PERCENT * 255 / 100);
+#ifdef USE_WIFI
+  wifiBegin(clearDisplay);                         // Dark while an upload arrives
+#endif
 
 #ifdef USE_RTC
   if (!clockModuleBegin()) {
@@ -997,6 +1040,9 @@ void setup() {
 }
 
 void loop() {
+#ifdef USE_WIFI
+  wifiLoop();
+#endif
 #if THIS_BOARD == RINGS_BOARD
   readLink();                                      // The button is on the scenes board
 #else

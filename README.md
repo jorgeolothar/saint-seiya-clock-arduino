@@ -101,7 +101,7 @@ At about 3:30 in the afternoon:
    | [Flames.h](FlameClock/Flames.h) | The clock's flames. |
    | [Colors.h](FlameClock/Colors.h) | The named colors the flames use. |
    | [Scenes.h](FlameClock/Scenes.h), [SceneLooks.h](FlameClock/SceneLooks.h) | Optional scenes, switched off. See [SCENES.md](SCENES.md). |
-   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h) | The building blocks. No need to open them. |
+   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h), [WifiUploads.h](FlameClock/WifiUploads.h) | The building blocks. No need to open them. |
 
 2. Install the libraries (see [Wiring and Libraries](#-wiring-and-libraries)).
 3. Open **FlameClock.ino** in the Arduino IDE. The other files show up as tabs.
@@ -315,7 +315,7 @@ Most clocks run on one Arduino. If yours sits sealed inside the tower, the clock
 
 Everything you'd ever change (the scenes, the time, daylight saving) is then on the board you can reach. An ESP32 makes a good scenes board: it's fast and has the memory for long LED strips.
 
-**Setting it up.** Both boards run the same sketch, with the same settings. Only one line changes, `THIS_BOARD` in **PART 1**: `RINGS_BOARD` on one, `SCENES_BOARD` on the other. The rings board ignores the scenes, the clock module and the button; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both.
+**Setting it up.** Both boards run the same sketch, with the same settings. Only one line changes, `THIS_BOARD` in **PART 1**: `RINGS_BOARD` on one, `SCENES_BOARD` on the other. The rings board ignores the scenes, the clock module and the button; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both. With a Nano for the rings and an ESP32 for the scenes, the board can even pick its own job: set `THIS_BOARD` to `NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)`, and one copy of the sketch uploads unchanged to both.
 
 **Wiring the link:**
 
@@ -345,6 +345,38 @@ On an ESP32-C3, the sketch comes set to these pins:
 
 - If the link drops, the rings keep counting the time on their own, and catch up when it's back.
 - The rings board's RX pin is also how it's uploaded over USB: **unplug the link wire while uploading** to it.
+
+</details>
+
+## 📶 Wi-Fi Uploads (optional)
+
+On an ESP32, the sketch can take new uploads over Wi-Fi, from a page in your browser, so a scenes board on a shelf never needs a USB cable again.
+
+<details>
+<summary>Show how to upload over Wi-Fi</summary>
+
+1. Turn on `USE_WIFI` in **PART 1**.
+2. Make a tab called `secrets.h` (the **⋯** at the right of the tabs → **New Tab**) with your Wi-Fi's name and password, and a password you make up for uploads:
+
+   ```cpp
+   const char *WIFI_NAME = "your Wi-Fi's name";
+   const char *WIFI_PASSWORD = "your Wi-Fi's password";
+   const char *UPLOAD_PASSWORD = "a password for uploads";
+   ```
+
+   Keep `secrets.h` to yourself: leave it out when you share the sketch. This repository ignores it.
+3. Upload over USB once.
+4. From then on, open **http://flameclock.local** in a browser, with the user name `upload` and your upload password. The page shows when the running sketch was uploaded.
+5. To upload a new sketch: in the Arduino IDE, **Sketch → Export Compiled Binary**, then pick `FlameClock.ino.bin` from the `build` folder inside the sketch's folder, and press **Upload**.
+
+**Good to know:**
+
+- Your computer must be on the same network. An ESP32 only sees **2.4 GHz** Wi-Fi.
+- If `flameclock.local` doesn't open, use the board's address instead (your router lists it).
+- While an upload arrives, the scenes go dark, and the board restarts when it's done. The rings keep the time meanwhile.
+- A wrong or damaged file is refused, and the board keeps the sketch it had.
+- **`WIFI_POWER`** (**PART 3**) comes set low, to 8.5 dBm: an ESP32-C3 Super Mini can't join at full power. Other ESP32s can go up to `WIFI_POWER_19_5dBm`.
+- With two ESP32s on the same Wi-Fi, give each its own **`NETWORK_NAME`** (**PART 3**).
 
 </details>
 
