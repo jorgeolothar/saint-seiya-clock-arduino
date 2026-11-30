@@ -4,7 +4,7 @@
 //
 //  With USE_WIFI (PART 1 of FlameClock.ino), an ESP32 joins your Wi-Fi
 //  and serves an upload page, so the board can stay where it is:
-//    http://flameclock.local    (NETWORK_NAME, PART 3), or its address
+//    http://SaintSeiya.local    (NETWORK_NAME, PART 3), or its address
 //  The page asks for the user name "upload" and your upload password,
 //  shows when the running sketch was uploaded, and takes a new one: the
 //  .bin file from the Arduino IDE's Sketch > Export Compiled Binary.
@@ -34,7 +34,7 @@
 #include "secrets.h"
 
 const char *const UPLOAD_USER = "upload";
-const char *const UPLOAD_REALM = "Flame Clock";
+const char *const UPLOAD_REALM = "Saint Seiya Clock";
 
 WebServer uploadServer(80);
 void (*wifiUploadStarting)() = nullptr;
@@ -45,10 +45,10 @@ String uploadProblem = NO_SKETCH;   // Why it failed, or empty when it worked
 const char UPLOAD_PAGE_START[] =
   "<!doctype html><html><head><meta charset=utf-8>"
   "<meta name=viewport content='width=device-width,initial-scale=1'>"
-  "<title>Flame Clock</title>"
+  "<title>Saint Seiya Clock</title>"
   "<style>body{font-family:sans-serif;max-width:32em;margin:2em auto;padding:0 1em}"
   "button{font-size:1em;padding:.4em 1.2em}</style></head><body>"
-  "<h1>Flame Clock</h1><p>Running the sketch uploaded ";
+  "<h1>Saint Seiya Clock</h1><p>Running the sketch uploaded ";
 const char UPLOAD_PAGE_END[] =
   ".</p><h2>Upload a new sketch</h2>"
   "<p>In the Arduino IDE: Sketch &gt; Export Compiled Binary, then pick "

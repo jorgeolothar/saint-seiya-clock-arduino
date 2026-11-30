@@ -366,13 +366,13 @@ On an ESP32, the sketch can take new uploads over Wi-Fi, from a page in your bro
 
    Keep `secrets.h` to yourself: leave it out when you share the sketch. This repository ignores it.
 3. Upload over USB once.
-4. From then on, open **http://flameclock.local** in a browser, with the user name `upload` and your upload password. The page shows when the running sketch was uploaded.
+4. From then on, open **http://SaintSeiya.local** in a browser, with the user name `upload` and your upload password. The page shows when the running sketch was uploaded.
 5. To upload a new sketch: in the Arduino IDE, **Sketch → Export Compiled Binary**, then pick `FlameClock.ino.bin` from the `build` folder inside the sketch's folder, and press **Upload**.
 
 **Good to know:**
 
 - Your computer must be on the same network. An ESP32 only sees **2.4 GHz** Wi-Fi.
-- If `flameclock.local` doesn't open, use the board's address instead (your router lists it).
+- If `SaintSeiya.local` doesn't open, use the board's address instead (your router lists it).
 - While an upload arrives, the scenes go dark, and the board restarts when it's done. The rings keep the time meanwhile.
 - A wrong or damaged file is refused, and the board keeps the sketch it had.
 - **`WIFI_POWER`** (**PART 3**) comes set low, to 8.5 dBm: an ESP32-C3 Super Mini can't join at full power. Other ESP32s can go up to `WIFI_POWER_19_5dBm`.

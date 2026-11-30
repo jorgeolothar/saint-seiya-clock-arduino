@@ -281,7 +281,7 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 #define LINK_PIN_ESP32 21
 
 // Wi-Fi (PART 1), on an ESP32
-#define NETWORK_NAME "flameclock"     // The board's name on your Wi-Fi: http://flameclock.local
+#define NETWORK_NAME "SaintSeiya"     // The board's name on your Wi-Fi: http://SaintSeiya.local
 #define WIFI_POWER WIFI_POWER_8_5dBm  // How strongly it transmits. An ESP32-C3 Super Mini can't join
                                       // at full power (WIFI_POWER_19_5dBm); others can go up to it.
 
@@ -329,13 +329,13 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //      const char *UPLOAD_PASSWORD = "a password for uploads";
 //
 //    Keep secrets.h to yourself: leave it out when you share the sketch.
-//  - Upload over USB once. After that, open http://flameclock.local
+//  - Upload over USB once. After that, open http://SaintSeiya.local
 //    (NETWORK_NAME, PART 3) in a browser, with the user name "upload"
 //    and your upload password. The page shows when the running sketch
 //    was uploaded. To upload a new one: in the Arduino IDE, Sketch >
 //    Export Compiled Binary, then pick FlameClock.ino.bin from the build
 //    folder inside the sketch's folder, and press Upload.
-//  - If flameclock.local doesn't open, use the board's address instead
+//  - If SaintSeiya.local doesn't open, use the board's address instead
 //    (your router lists it).
 //  - Your computer must be on the same network. Only 2.4 GHz Wi-Fi: an
 //    ESP32 doesn't see 5 GHz networks.
