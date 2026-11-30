@@ -1,0 +1,5 @@
+# Your Wi-Fi name and passwords (see the Wi-Fi notes in FlameClock.ino)
+secrets.h
+
+# The Arduino IDE's Sketch > Export Compiled Binary
+build/
