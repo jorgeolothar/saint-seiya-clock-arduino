@@ -1021,6 +1021,45 @@ static void checkLink() {
   late.time = DAY_MS;
   linkPack(late, bytes);
   check(!feedAll(reader, bytes, LINK_SIZE, got), "a time past midnight makes no sense: dropped");
+
+  linkPack(sent, bytes);
+  bool everyByte = true;
+  for (int i = 2; i < LINK_SIZE; i++) {
+    for (int change = 1; change < 256; change++) {     // Every wrong value of every byte
+      memcpy(bad, bytes, LINK_SIZE);
+      bad[i] ^= change;
+      LinkReader fresh;
+      everyByte = everyByte && !feedAll(fresh, bad, LINK_SIZE, got);
+    }
+  }
+  check(everyByte, "any one damaged byte, whatever its value: dropped");
+
+  LinkFollower follower;
+  LinkMessage a = sent, b = sent;
+  b.time += 200;
+  b.tourMs += 200;
+  check(!follower.confirm(a, DAY_MS) && follower.confirm(b, DAY_MS),
+        "the first message waits; the next one agrees with it, so it's used");
+  LinkMessage odd = b;
+  odd.flameSteps = 4;
+  odd.time += 200;
+  LinkMessage after = b;
+  after.time += 400;
+  check(!follower.confirm(odd, DAY_MS) && !follower.confirm(after, DAY_MS),
+        "a long press that only one message carries changes nothing");
+  LinkMessage pressed = odd;
+  pressed.time += 400;
+  follower.confirm(odd, DAY_MS);
+  check(follower.confirm(pressed, DAY_MS), "a real long press, in two messages in a row, is used");
+  LinkMessage jump = pressed;
+  jump.time += 3 * 3600000UL;
+  check(!follower.confirm(jump, DAY_MS), "a time hours away from the last one waits for a second message");
+  LinkMessage beforeMidnight = sent, afterMidnight = sent;
+  beforeMidnight.time = DAY_MS - 100;
+  afterMidnight.time = 100;
+  LinkFollower atMidnight;
+  atMidnight.confirm(beforeMidnight, DAY_MS);
+  check(atMidnight.confirm(afterMidnight, DAY_MS), "across midnight, the time still agrees");
 }
 
 int main() {

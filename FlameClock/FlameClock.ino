@@ -906,9 +906,11 @@ void sendLink() {
 // Rings board: takes the time and the button's choices
 void readLink() {
   static LinkReader reader;
+  static LinkFollower follower;
   LinkMessage m;
   while (LINK_PORT.available()) {
     if (!reader.feed(LINK_PORT.read(), m, DAY_MS, LIGHTS_COUNT)) continue;
+    if (!follower.confirm(m, DAY_MS)) continue;    // Only when it agrees with the message before it
     linkTime = m.time;
     linkAt = millis();
     if (m.lights == LIGHTS_TOUR) tourStart = linkAt - m.tourMs;   // In step with the scenes board's tour
@@ -943,6 +945,7 @@ void setup() {
   Serial1.begin(LINK_BAUD, SERIAL_8N1, LINK_PIN, -1);
 #elif THIS_BOARD != ONE_BOARD
   Serial.begin(LINK_BAUD);
+  if (THIS_BOARD == RINGS_BOARD) pinMode(0, INPUT_PULLUP);   // RX stays high between the link's zeros
 #endif
 
   // One data pin per ring
