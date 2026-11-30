@@ -13,10 +13,11 @@
 #pragma once
 #include "LookTypes.h"
 
-// ---- Which board this is, for a clock split over two boards (PART 1) ----
-#define ONE_BOARD    1   // Everything on one board
-#define RINGS_BOARD  2   // The rings. Takes the time and the button from the scenes board
-#define SCENES_BOARD 3   // The scenes, the clock module and the button. Sends them to the rings board
+// ---- How many boards run the clock (CLOCK_BOARDS, PART 1) ----
+#define ONE_BOARD      1   // Everything on one board
+#define RINGS_BOARD    2   // The rings. Takes the time and the button from the scenes board
+#define SCENES_BOARD   3   // The scenes, the clock module and the button. Sends them to the rings board
+#define NANO_AND_ESP32 4   // The rings on a Nano (or Uno), the scenes on an ESP32: each board picks its job
 
 // ---- A pin that differs between boards: the Nano or Uno pin, then the ESP32 pin ----
 #ifdef ARDUINO_ARCH_ESP32

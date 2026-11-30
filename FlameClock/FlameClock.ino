@@ -104,26 +104,28 @@
 //    top LED ........ which LED is at 12 o'clock. Usually 1. If the ring
 //                     is turned, see "Finding the top LED" in PART 2.
 //
-//  The two lines with slashes in front `//` are extra rings, just for show. To
-//  use one, remove its two slashes and wire that ring (ring 2 to D7,
-//  ring 3 to D8).
+//  Lines to copy, one per ring:
+//
+//    { SHOW_HOURS,   COOL,         EMBER,         1 },
+//      Hours: the Sanctuary fire clock. In the morning a white flame
+//      lights the ring blue, one LED per hour. In the afternoon the blue
+//      flames burn out, one per hour, like the countdown through the
+//      twelve zodiac temples.
+//
+//    { SHOW_MINUTES, SPARK,        SPARK,         1 },
+//      Minutes: a bright spark jumps one LED every 5 minutes and leaves
+//      no trail.
+//
+//    { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 1 },
+//      Seconds: in even minutes a rainbow fills the ring, one LED every
+//      5 seconds. In odd minutes each color burns out to black.
+//
+//  Ring 1 goes on D6, ring 2 on D7, ring 3 on D8 and ring 4 on D9
+//  (RING1_PIN to RING4_PIN, PART 3).
 // =====================================================================
 
 const Clock CLOCKS[] = {
-  // Ring 1, hours: the Sanctuary fire clock. In the morning a white flame
-  // lights the ring blue, one LED per hour. In the afternoon the blue
-  // flames burn out, one per hour, like the countdown through the twelve
-  // zodiac temples.
   { SHOW_HOURS,   COOL,         EMBER,         1 },
-
-  // Ring 2, minutes: a bright spark jumps one LED every 5 minutes and
-  // leaves no trail.
-  // { SHOW_MINUTES, SPARK,        SPARK,         1 },
-
-  // Ring 3, seconds: in even minutes a rainbow fills the ring, one LED
-  // every 5 seconds. In odd minutes each color burns out to black. This
-  // ring is mounted turned, so its top LED is 4.
-  // { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 4 },
 };
 
 // Turn on by itself when plugged in? true = yes, false = wait for the button
@@ -137,20 +139,23 @@ const bool START_ON = true;
 //          the clock module notes in PART 4.
 // #define USE_RTC
 
-// Most clocks run on one board: leave ONE_BOARD. For a clock split over
-// two boards joined by one wire (the link: the scenes board's link pin
-// to the rings board's RX pin, plus GND), set each board's copy:
-//   RINGS_BOARD .... the rings. The time, the lights and the long press
-//                    come from the scenes board; its own scenes, clock
-//                    module and button settings are ignored.
-//   SCENES_BOARD ... the scenes, the clock module and the button. Sends
-//                    them to the rings board; its CLOCKS are ignored.
-// Pins that differ between a Nano and an ESP32 are written as
-// NANO_OR_ESP32(Nano pin, ESP32 pin), so both boards can share these
-// settings. With a Nano for the rings and an ESP32 for the scenes, the
-// board can pick its own job, so one copy uploads unchanged to both:
-//   #define THIS_BOARD NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)
-#define THIS_BOARD ONE_BOARD
+// How many boards run your clock?
+//   ONE_BOARD ........ one board runs everything (most clocks)
+//   NANO_AND_ESP32 ... two boards joined by one wire: the rings on a Nano
+//                      (or Uno), the scenes on an ESP32. Upload this same
+//                      sketch to both: each board takes its own job, and
+//                      the IDE says which while it builds.
+//                        Rings board .... the rings. The time, the lights
+//                                         and the long press come from
+//                                         the scenes board.
+//                        Scenes board ... the scenes, the clock module,
+//                                         the button and Wi-Fi. Sends
+//                                         them to the rings board.
+//   RINGS_BOARD, SCENES_BOARD ... any other pair of boards: set each
+//                      board's copy to its job by hand.
+// The link: the scenes board's link pin to the rings board's RX pin,
+// plus GND (see "Two Boards" in the README).
+#define CLOCK_BOARDS ONE_BOARD
 
 // Upload over Wi-Fi? Only on an ESP32: handy for a board that's out of
 // reach of your computer.
@@ -163,8 +168,8 @@ const bool START_ON = true;
 // and scenes dim to this % of their brightness (BRIGHTNESS_PERCENT, in
 // PART 3), over half an hour.
 //   100 ... no dimming (the night setting is off)
-//   30 .... 30% of the brightness at night
-const uint8_t NIGHT_PERCENT = 100;
+//   50 .... half the brightness at night
+const uint8_t NIGHT_PERCENT = 50;
 const uint32_t NIGHT_START = clockTime(19, 0, 0);     // 7 in the evening
 const uint32_t MORNING_START = clockTime(7, 0, 0);    // 7 in the morning
 
@@ -361,6 +366,20 @@ const bool REMEMBER_BUTTON_CHOICES = true;
 //  Nothing below this line needs to be changed.
 // =====================================================================
 
+// Which job this board does (CLOCK_BOARDS, PART 1)
+#if CLOCK_BOARDS == NANO_AND_ESP32
+  #define THIS_BOARD NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)
+#else
+  #define THIS_BOARD CLOCK_BOARDS
+#endif
+#if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
+  #error "CLOCK_BOARDS (PART 1) must be ONE_BOARD, NANO_AND_ESP32, RINGS_BOARD or SCENES_BOARD"
+#elif THIS_BOARD == RINGS_BOARD
+  #pragma message "Building the RINGS BOARD: the rings only (CLOCK_BOARDS, PART 1)"
+#elif THIS_BOARD == SCENES_BOARD
+  #pragma message "Building the SCENES BOARD: the scenes, the clock module and the button (CLOCK_BOARDS, PART 1)"
+#endif
+
 // A clock split over two boards: each one leaves out the other's parts
 #if THIS_BOARD == RINGS_BOARD
   #undef USE_DEMO
@@ -372,9 +391,6 @@ const bool REMEMBER_BUTTON_CHOICES = true;
   #ifndef ARDUINO_ARCH_ESP32
     #undef USE_WIFI                    // A Nano has no Wi-Fi
   #endif
-#endif
-#if THIS_BOARD != ONE_BOARD && THIS_BOARD != RINGS_BOARD && THIS_BOARD != SCENES_BOARD
-  #error "THIS_BOARD (PART 1) must be ONE_BOARD, RINGS_BOARD or SCENES_BOARD"
 #endif
 
 #include "ClockModule.h"
@@ -760,17 +776,31 @@ void clearDisplay() {
 }
 
 #ifdef USE_RTC
+// Waits. With Wi-Fi, the upload page still answers meanwhile.
+void waitTakingUploads(unsigned long ms) {
+#ifdef USE_WIFI
+  unsigned long start = millis();
+  while (millis() - start < ms) {
+    wifiLoop();
+    delay(1);
+  }
+#else
+  delay(ms);
+#endif
+}
+
 // Blinks the first LED red forever, to tell you the RTC was not found:
-// ring 1's, or on a scenes board the first scene's
+// ring 1's, or on a scenes board the first scene's. With Wi-Fi, it still
+// takes uploads, so a fix can be uploaded from afar.
 void showRtcError() {
   CRGB &led = (NUM_CLOCKS > 0 || NUM_SCENES == 0) ? leds[0][0] : SCENES[0]->leds[0];
   while (true) {
     led = CRGB::Red;
     showLeds();
-    delay(300);
+    waitTakingUploads(300);
     led = CRGB::Black;
     showLeds();
-    delay(300);
+    waitTakingUploads(300);
   }
 }
 #endif

@@ -115,11 +115,11 @@ In **PART 1** of `FlameClock.ino`, write one line for each LED ring (1 to 4 ring
 const Clock CLOCKS[] = {
   { SHOW_HOURS,   COOL,         EMBER,         1 },   // the Sanctuary Fire Clock
   { SHOW_MINUTES, SPARK,        SPARK,         1 },   // a spark jumps every 5 minutes
-  { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 4 },   // a rainbow fills and burns out every 2 minutes
+  { SHOW_SECONDS, RAINBOW_GLOW, RAINBOW_EMBER, 1 },   // a rainbow fills and burns out every 2 minutes
 };
 ```
 
-The sketch comes with the minutes and seconds rings turned off (two slashes in front of their lines). Remove the slashes to use them.
+The sketch comes with the hours ring only. The comments in **PART 1** have these lines to copy, with what each ring shows.
 
 Each line is: **what it shows**, **1st flame**, **2nd flame**, **top LED**.
 
@@ -245,12 +245,12 @@ const PowerLimit RING_POWER = { 400, 20 };   // most milliamps, milliamps per co
 The LEDs can **dim at night**. In **PART 1** of `FlameClock.ino`:
 
 ```cpp
-const uint8_t NIGHT_PERCENT = 30;                     // 30% of the brightness at night (100 = no dimming)
+const uint8_t NIGHT_PERCENT = 50;                     // 50% of the brightness at night (100 = no dimming)
 const uint32_t NIGHT_START = clockTime(19, 0, 0);     // 7 in the evening
 const uint32_t MORNING_START = clockTime(7, 0, 0);    // 7 in the morning
 ```
 
-The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of `BRIGHTNESS_PERCENT`: at 25% brightness, 30% at night is about 7.5% of full. The test modes that hold still for checking colors are never dimmed.
+The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of `BRIGHTNESS_PERCENT`: at 25% brightness, 50% at night is about 12.5% of full. The test modes that hold still for checking colors are never dimmed.
 
 ## 🔌 Wiring and Libraries
 
@@ -315,7 +315,15 @@ Most clocks run on one Arduino. If yours sits sealed inside the tower, the clock
 
 Everything you'd ever change (the scenes, the time, daylight saving) is then on the board you can reach. An ESP32 makes a good scenes board: it's fast and has the memory for long LED strips.
 
-**Setting it up.** Both boards run the same sketch, with the same settings. Only one line changes, `THIS_BOARD` in **PART 1**: `RINGS_BOARD` on one, `SCENES_BOARD` on the other. The rings board ignores the scenes, the clock module and the button; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both. With a Nano for the rings and an ESP32 for the scenes, the board can even pick its own job: set `THIS_BOARD` to `NANO_OR_ESP32(RINGS_BOARD, SCENES_BOARD)`, and one copy of the sketch uploads unchanged to both.
+**Setting it up.** Both boards run the same sketch, with the same settings. Set `CLOCK_BOARDS` in **PART 1**:
+
+| `CLOCK_BOARDS` | For |
+|---|---|
+| `ONE_BOARD` | One board runs everything (most clocks) |
+| `NANO_AND_ESP32` | The rings on a Nano (or Uno), the scenes on an ESP32. Upload the same sketch to both: each board takes its own job, and the IDE's output says which (`Building the RINGS BOARD` or `Building the SCENES BOARD`) |
+| `RINGS_BOARD`, `SCENES_BOARD` | Any other pair of boards: set each board's copy to its job by hand |
+
+The rings board ignores the scenes, the clock module, the button and Wi-Fi; the scenes board ignores `CLOCKS`. Pins that differ between a Nano and an ESP32 are written as `NANO_OR_ESP32(Nano pin, ESP32 pin)`, so the settings work on both.
 
 **Wiring the link:**
 

@@ -48,7 +48,7 @@ const char UPLOAD_PAGE_START[] =
   "<title>Saint Seiya Clock</title>"
   "<style>body{font-family:sans-serif;max-width:32em;margin:2em auto;padding:0 1em}"
   "button{font-size:1em;padding:.4em 1.2em}</style></head><body>"
-  "<h1>Saint Seiya Clock</h1><p>Running the sketch uploaded ";
+  "<h1>Saint Seiya Clock</h1><p>";
 const char UPLOAD_PAGE_END[] =
   ".</p><h2>Upload a new sketch</h2>"
   "<p>In the Arduino IDE: Sketch &gt; Export Compiled Binary, then pick "
@@ -69,7 +69,8 @@ inline bool uploadAllowed() {
 inline void showUploadPage() {
   if (!uploadAllowed()) return;
   String page = UPLOAD_PAGE_START;
-  page += __DATE__ " " __TIME__;
+  page += THIS_BOARD == RINGS_BOARD ? "The rings board" : THIS_BOARD == SCENES_BOARD ? "The scenes board" : "The clock";
+  page += ", running the sketch uploaded " __DATE__ " " __TIME__;
   page += UPLOAD_PAGE_END;
   uploadServer.send(200, "text/html", page);
 }
