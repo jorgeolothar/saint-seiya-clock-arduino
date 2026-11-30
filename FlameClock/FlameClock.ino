@@ -168,8 +168,8 @@ const bool START_ON = true;
 // and scenes dim to this % of their brightness (BRIGHTNESS_PERCENT, in
 // PART 3), over half an hour.
 //   100 ... no dimming (the night setting is off)
-//   30 .... 30% of the brightness at night
-const uint8_t NIGHT_PERCENT = 100;
+//   50 .... half the brightness at night
+const uint8_t NIGHT_PERCENT = 50;
 const uint32_t NIGHT_START = clockTime(19, 0, 0);     // 7 in the evening
 const uint32_t MORNING_START = clockTime(7, 0, 0);    // 7 in the morning
 

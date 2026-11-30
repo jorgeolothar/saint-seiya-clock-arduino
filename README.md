@@ -245,12 +245,12 @@ const PowerLimit RING_POWER = { 400, 20 };   // most milliamps, milliamps per co
 The LEDs can **dim at night**. In **PART 1** of `FlameClock.ino`:
 
 ```cpp
-const uint8_t NIGHT_PERCENT = 30;                     // 30% of the brightness at night (100 = no dimming)
+const uint8_t NIGHT_PERCENT = 50;                     // 50% of the brightness at night (100 = no dimming)
 const uint32_t NIGHT_START = clockTime(19, 0, 0);     // 7 in the evening
 const uint32_t MORNING_START = clockTime(7, 0, 0);    // 7 in the morning
 ```
 
-The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of `BRIGHTNESS_PERCENT`: at 25% brightness, 30% at night is about 7.5% of full. The test modes that hold still for checking colors are never dimmed.
+The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of `BRIGHTNESS_PERCENT`: at 25% brightness, 50% at night is about 12.5% of full. The test modes that hold still for checking colors are never dimmed.
 
 ## 🔌 Wiring and Libraries
 
