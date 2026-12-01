@@ -354,8 +354,10 @@ const bool REMEMBER_CHOICES = true;
 //    uploaded. In the Arduino IDE, Sketch > Export Compiled Binary, then
 //    pick FlameClock.ino.bin from the build folder inside the sketch's
 //    folder, and press Upload.
-//  - If SaintSeiya.local doesn't open, use the board's address instead
-//    (your router lists it).
+//  - Android phones can't open .local names: use the board's address
+//    instead, like http://10.0.0.113. The page shows it at the bottom.
+//    Reserve that address in your router (a "DHCP reservation"), so it
+//    never changes.
 //  - Your computer must be on the same network. Only 2.4 GHz Wi-Fi: an
 //    ESP32 doesn't see 5 GHz networks.
 //

@@ -388,7 +388,9 @@ On an ESP32, the sketch can serve a web page with the button's controls, for any
 **Good to know:**
 
 - Your computer must be on the same network. An ESP32 only sees **2.4 GHz** Wi-Fi.
-- If `SaintSeiya.local` doesn't open, use the board's address instead (your router lists it).
+- **Android phones can't open `.local` names.** Use the board's address instead, like `http://10.0.0.113`. The page shows it at the bottom, so open the page on a computer first, or find the board in your router's list of devices. Then:
+  - **reserve that address in your router** (often called a *DHCP reservation* or *fixed IP*), so it never changes;
+  - **add it to the phone's home screen** (in Chrome: **⋮ → Add to Home screen**).
 - While an upload arrives, the scenes go dark, and the board restarts when it's done. The rings keep the time meanwhile.
 - A wrong or damaged file is refused, and the board keeps the sketch it had.
 - **`WIFI_POWER`** (**PART 3**) comes set low, to 8.5 dBm: an ESP32-C3 Super Mini can't join at full power. Other ESP32s can go up to `WIFI_POWER_19_5dBm`.

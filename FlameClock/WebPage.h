@@ -78,6 +78,12 @@ const char PAGE_START[] =
   "a{color:inherit}</style></head><body><h1>Saint Seiya Clock</h1>";
 const char PAGE_END[] = "</body></html>";
 
+// The board's address, at the bottom of each page: phones that can't
+// open NETWORK_NAME.local (most Android phones) use it instead
+inline String addressLine() {
+  return "<p><small>This board's address: http://" + WiFi.localIP().toString() + "</small></p>";
+}
+
 // Back to the controls after a tap, so a reload doesn't tap again
 inline void backToControls() {
   webServer.sendHeader("Location", "/");
@@ -112,6 +118,7 @@ inline void showControls() {
     }
   }
   page += "<p><a href=/update>Upload a new sketch</a></p>";
+  page += addressLine();
   page += PAGE_END;
   webServer.send(200, "text/html", page);
 }
@@ -156,6 +163,7 @@ inline void showUploadPage() {
           "<p><button>Upload</button></p></form>"
           "<p>The scenes go dark while it uploads, and the board restarts when it's done.</p>"
           "<p><a href=/>Back to the controls</a></p>";
+  page += addressLine();
   page += PAGE_END;
   webServer.send(200, "text/html", page);
 }
