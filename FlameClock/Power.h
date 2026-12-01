@@ -27,25 +27,24 @@ struct PowerLimit {
 // What an LED draws while it is dark
 const uint8_t IDLE_MILLIAMPS_PER_LED = 1;
 
-// Estimates the current 'count' LEDs will draw at the brightness set
-// with FastLED.setBrightness(), in milliamps
-inline uint32_t estimateMilliamps(const CRGB *leds, uint16_t count, const PowerLimit &limit) {
+// Estimates the current 'count' LEDs will draw when sent at 'scale'
+// (255 = as drawn), with FastLED.setBrightness() on top, in milliamps
+inline uint32_t estimateMilliamps(const CRGB *leds, uint16_t count, const PowerLimit &limit, uint8_t scale = 255) {
   uint32_t colorSum = 0;
   for (uint16_t i = 0; i < count; i++) {
     colorSum += leds[i].r + leds[i].g + leds[i].b;
   }
-  uint32_t colorMilliamps = colorSum * limit.milliampsPerColor / 255 * FastLED.getBrightness() / 255;
+  uint32_t colorMilliamps = colorSum * limit.milliampsPerColor / 255 * scale / 255 * FastLED.getBrightness() / 255;
   return colorMilliamps + (uint32_t)count * IDLE_MILLIAMPS_PER_LED;
 }
 
-// Dims 'count' LEDs, if needed, so they stay within the limit
-inline void limitPower(CRGB *leds, uint16_t count, const PowerLimit &limit) {
-  uint32_t total = estimateMilliamps(leds, count, limit);
-  if (total <= limit.maxMilliamps) return;
+// The scale to send 'count' LEDs at: 'wanted' (their brightness), or
+// less if that would draw more than the limit. The LEDs' colors are left
+// as they are: the scale dims them as they are sent, so fades stay smooth.
+inline uint8_t powerScale(const CRGB *leds, uint16_t count, const PowerLimit &limit, uint8_t wanted) {
+  uint32_t total = estimateMilliamps(leds, count, limit, wanted);
+  if (total <= limit.maxMilliamps) return wanted;
   uint32_t idle = (uint32_t)count * IDLE_MILLIAMPS_PER_LED;
   uint32_t allowed = (limit.maxMilliamps > idle) ? limit.maxMilliamps - idle : 0;
-  uint8_t scale = (uint8_t)(allowed * 255 / (total - idle));
-  for (uint16_t i = 0; i < count; i++) {
-    leds[i].nscale8(scale);
-  }
+  return (uint8_t)((uint32_t)wanted * allowed / (total - idle));
 }

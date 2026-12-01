@@ -45,8 +45,8 @@ constexpr Group TEST_GROUPS[] = {
 };
 CRGB testLeds[ledsIn(TEST_GROUPS)];
 const PowerLimit TEST_POWER = { 1000, 20 };
-const Scene spotlight(SCENE_GROUPS(TEST_GROUPS), testLeds, SPOTLIGHT, clockTime(1, 0, 0), TEST_POWER, 0);
-const Scene fill(SCENE_GROUPS(TEST_GROUPS), testLeds, FILL, clockTime(1, 0, 0), TEST_POWER, 0);
+const Scene spotlight(SCENE_GROUPS(TEST_GROUPS), testLeds, { SPOTLIGHT, clockTime(1, 0, 0), TEST_POWER, 100 }, 0);
+const Scene fill(SCENE_GROUPS(TEST_GROUPS), testLeds, { FILL, clockTime(1, 0, 0), TEST_POWER, 100 }, 0);
 
 constexpr Group TEMPLE_GROUPS[] = {
 //  hour                  LEDs  on       off  cycle  repeat
@@ -58,7 +58,7 @@ constexpr Group TEMPLE_GROUPS[] = {
   { FIRST_HALF_OF_CYCLE,  1,    ON_LOOK, OFF, 1000,  REPEAT },   // The Patriarch
 };
 CRGB templeLeds[ledsIn(TEMPLE_GROUPS)];
-const Scene fillAndEmpty(SCENE_GROUPS(TEMPLE_GROUPS), templeLeds, FILL_AND_EMPTY, clockTime(0, 0, 0), TEST_POWER, 0);
+const Scene fillAndEmpty(SCENE_GROUPS(TEMPLE_GROUPS), templeLeds, { FILL_AND_EMPTY, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
 
 constexpr Group HALF_GROUPS[] = {
   { 1,                    1,    ON_LOOK, OFF, 1000,  REPEAT },
@@ -67,7 +67,7 @@ constexpr Group HALF_GROUPS[] = {
   { FIRST_HALF_OF_CYCLE,  1,    ON_LOOK, OFF, 1000,  REPEAT },
 };
 CRGB halfLeds[ledsIn(HALF_GROUPS)];
-const Scene halves(SCENE_GROUPS(HALF_GROUPS), halfLeds, SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 0);
+const Scene halves(SCENE_GROUPS(HALF_GROUPS), halfLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
 
 constexpr Group EIGHT_GROUPS[] = {
   { 1, 1, ON_LOOK, OFF, 1000, REPEAT }, { 2, 1, ON_LOOK, OFF, 1000, REPEAT }, { 3, 1, ON_LOOK, OFF, 1000, REPEAT },
@@ -75,7 +75,7 @@ constexpr Group EIGHT_GROUPS[] = {
   { 7, 1, ON_LOOK, OFF, 1000, REPEAT }, { 8, 1, ON_LOOK, OFF, 1000, REPEAT },   // the throne
 };
 CRGB eightLeds[ledsIn(EIGHT_GROUPS)];
-const Scene eight(SCENE_GROUPS(EIGHT_GROUPS), eightLeds, SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 0);
+const Scene eight(SCENE_GROUPS(EIGHT_GROUPS), eightLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
 
 // Two lamps that fail as often as they can: 3 LEDs, then 2
 const ColorStop RED_LAMP[] = { { SNAP, R } };
@@ -85,7 +85,7 @@ constexpr Group LAMPS[] = {
   { ALWAYS, 2, FAILING_LAMP, OFF, 0, REPEAT },
 };
 CRGB lampLeds[ledsIn(LAMPS)];
-const Scene lamps(SCENE_GROUPS(LAMPS), lampLeds, SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 0);
+const Scene lamps(SCENE_GROUPS(LAMPS), lampLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
 
 // Two skies that strike as often as they can: 3 LEDs, then 2
 const ColorStop WHITE_ON_BLUE[] = { { SNAP, CRGB(255, 255, 255) }, { STEADY_FADE, B } };
@@ -95,7 +95,16 @@ constexpr Group SKIES[] = {
   { ALWAYS, 2, STRIKING, OFF, 0, REPEAT },
 };
 CRGB skyLeds[ledsIn(SKIES)];
-const Scene skies(SCENE_GROUPS(SKIES), skyLeds, SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 0);
+const Scene skies(SCENE_GROUPS(SKIES), skyLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
+
+// The same group twice, the second dimmed(): for the brightness checks
+constexpr Group DIM_GROUPS[] = {
+  { ALWAYS, 1, ON_LOOK, OFF, 0, REPEAT },
+  dimmed(50, { ALWAYS, 1, ON_LOOK, OFF, 0, REPEAT }),
+  dimmed(100, { ALWAYS, 1, ON_LOOK, OFF, 0, REPEAT }),
+};
+CRGB dimLeds[ledsIn(DIM_GROUPS)];
+const Scene dimScene(SCENE_GROUPS(DIM_GROUPS), dimLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 40 }, 0);
 
 // Which groups of a scene are on at a time of day, as a string like "1....": 1 = on
 static const char *onAt(const Scene &scene, uint32_t ms, bool allOn = false) {
@@ -196,18 +205,27 @@ static void checkScenes() {
   printf("The scenes in Scenes.h:\n");
   check(NUM_SCENES == 5, "all five scenes compile (run.sh switches them all on)");
   const Scene &demoScene = *SCENES[0];
-  bool allOn = true;
-  int shown[FLOW + 1] = {};
+  bool allOn = true, dimmedNextToItsTwin = false;
+  int shown[FLOW + 1] = {}, dimmedGroups = 0;
   for (uint8_t i = 0; i < demoScene.groupCount; i++) {
     const Group group = demoScene.groups[i].get();
     allOn = allOn && group.hour == ALWAYS && (group.on->effect == FLOW ? group.ledCount > 1 : group.ledCount == 1);
-    shown[group.on->effect]++;
+    if (group.brightness == 255) {
+      shown[group.on->effect]++;
+    } else {
+      dimmedGroups++;
+      if (i > 0) {
+        const Group before = demoScene.groups[i - 1].get();
+        dimmedNextToItsTwin = before.on == group.on && before.brightness == 255 && group.brightness == 10 * 255 / 100;
+      }
+    }
   }
   bool eachOnce = true;
   for (int e = GRADIENT; e <= FLOW; e++) eachOnce = eachOnce && shown[e] == 1;
-  check(demoScene.groupCount == FLOW + 1 && allOn, "the demo: 1 LED for each effect (a few for FLOW), always on");
+  check(demoScene.groupCount == FLOW + 2 && allOn, "the demo: 1 LED for each effect, and a dimmed one (a few for FLOW), always on");
   check(demoScene.ledCount == 12, "12 LEDs: a 12-LED ring shows it all");
-  check(eachOnce, "it shows every effect, once");
+  check(eachOnce, "it shows every effect, once at full brightness");
+  check(dimmedGroups == 1 && dimmedNextToItsTwin, "and one dimmed(10) group, right after the same look at full");
   check(timesUsed(DEMO_PIN) == 1 && timesUsed(RING1_PIN) == 1 && timesUsed(UNUSED_PIN) == MAX_RINGS - NUM_CLOCKS + 1,   // + the link, on one board
         "every pin in use has one job, and the unused ring pins are left out");
   const Scene &sanctuaryScene = *SCENES[1];
@@ -215,7 +233,7 @@ static void checkScenes() {
   const Group aries = sanctuaryScene.groups[sanctuaryScene.groupCount - 1].get();
   check(sanctuaryScene.groupCount == 23 && sanctuaryScene.ledCount == 24 && sanctuaryScene.hours == 24,
         "the Sanctuary: 23 groups, 24 LEDs, 24 hours (FILL_AND_EMPTY)");
-  check(pisces.hour == 12 && pisces.ledCount == 1 && pisces.on == SANCTUARY[0].on && pisces.cycleMs == 6000,
+  check(pisces.hour == 12 && pisces.ledCount == 1 && pisces.on == SANCTUARY_GROUPS[0].on && pisces.cycleMs == 6000,
         "its groups read back out of program space as written, from Pisces");
   check(aries.hour == 1 && aries.on == &FIRE && aries.cycleMs == 2000, "down to the last one, Aries' forge");
 }
@@ -959,10 +977,9 @@ static void checkNight() {
         "brightens over the half hour before MORNING_START, then day");
   check(nightLevel(night + DAY_MS) == 0 && nightLevel(night + half + DAY_MS) == 127, "times past midnight wrap round");
 
-  uint8_t full = BRIGHTNESS_PERCENT * 255 / 100;
-  check(nightBrightness(0) == full, "day: BRIGHTNESS_PERCENT, as before");
-  check(nightBrightness(255) == (full * NIGHT_PERCENT + 50) / 100, "night: NIGHT_PERCENT of it");
-  check(nightBrightness(127) <= full && nightBrightness(127) >= nightBrightness(255), "in between while it fades");
+  check(nightBrightness(0) == 255, "day: the rings and scenes at their own brightness");
+  check(nightBrightness(255) == (255 * NIGHT_PERCENT + 50) / 100, "night: NIGHT_PERCENT of it");
+  check(nightBrightness(127) <= 255 && nightBrightness(127) >= nightBrightness(255), "in between while it fades");
 }
 
 static void checkClockModule() {
@@ -1082,6 +1099,37 @@ static void checkLink() {
   check(!isNewLongPress(5, 3) && !isNewLongPress(3, 3), "a count that jumps, or stays, is not a long press");
 }
 
+static void checkBrightness() {
+  printf("Brightness:\n");
+  const Group plain = dimScene.groups[0].get(), half = dimScene.groups[1].get(), full = dimScene.groups[2].get();
+  check(plain.brightness == 255 && half.brightness == 127 && full.brightness == 255,
+        "a group: all of its scene's brightness, unless dimmed() (50% = 127 of 255, 100% = all)");
+  drawScene(dimScene, 0, 1, true, true, false);           // Each group's first color
+  CRGB halved = dimLeds[0];
+  halved.nscale8(127);
+  check(!(dimLeds[0] == CRGB(0, 0, 0)) && dimLeds[1] == halved && dimLeds[2] == dimLeds[0],
+        "dimmed(50) draws the same color at half, dimmed(100) as it is");
+  check(dimScene.brightness == 40 * 255 / 100, "a scene: brightnessPercent 40 = 102 of 255");
+
+  setTime(clockTime(12, 0, 0));
+  FastLED.setBrightness(255);
+  showLeds();
+  uint8_t ringScale = RING_BRIGHTNESS_PERCENT * 255 / 100;
+  check(ringOutputs[0]->correction == CRGB(ringScale, ringScale, ringScale),
+        "the rings are sent at RING_BRIGHTNESS_PERCENT");
+  bool eachScene = true;
+  for (int i = 0; i < NUM_SCENES; i++) {
+    uint8_t scale = SCENES[i]->brightness;
+    eachScene = eachScene && sceneOutputs[i]->correction == CRGB(scale, scale, scale);
+  }
+  check(eachScene, "each scene is sent at its own brightnessPercent");
+  for (int i = 0; i < LED_PER_RING; i++) leds[0][i] = CRGB(255, 255, 255);
+  const PowerLimit tight = { 100, 20 };
+  uint8_t limited = powerScale(leds[0], LED_PER_RING, tight, ringScale);
+  check(limited < ringScale && estimateMilliamps(leds[0], LED_PER_RING, tight, limited) <= 100,
+        "over its power limit, a set of LEDs is sent dimmer still, within the limit");
+}
+
 int main() {
   setup();
 
@@ -1110,13 +1158,14 @@ int main() {
   for (int i = 0; i < 12; i++) white[i] = CRGB(255, 255, 255);
   const PowerLimit limit = { 400, 20 };
   check(estimateMilliamps(white, 12, limit) == 732, "12 white LEDs at full: 12 x 3 x 20 mA + 12 mA idle = 732 mA");
-  limitPower(white, 12, limit);
-  uint32_t after = estimateMilliamps(white, 12, limit);
-  check(after <= 400 && after >= 380, "dimmed to just under 400 mA");
+  uint8_t scale = powerScale(white, 12, limit, 255);
+  uint32_t after = estimateMilliamps(white, 12, limit, scale);
+  check(after <= 400 && after >= 380, "sent dimmed, to just under 400 mA");
+  check(white[0] == CRGB(255, 255, 255), "the colors are left as drawn: only the sending dims them");
+  check(powerScale(white, 12, limit, 60) == 60, "left alone when already under the limit (brightness 60)");
   FastLED.setBrightness(60);
-  for (int i = 0; i < 12; i++) white[i] = CRGB(255, 255, 255);
-  limitPower(white, 12, limit);
-  check(white[0] == CRGB(255, 255, 255), "left alone when already under the limit (brightness 60)");
+  check(powerScale(white, 12, limit, 255) == 255, "the night's dimming counts too: under the limit at 60");
+  FastLED.setBrightness(255);
 
   printf("Flicker speed (FLICKER_SPEED_PERCENT = %u):\n", (unsigned)FLICKER_SPEED_PERCENT);
   if (FLICKER_SPEED_PERCENT == 100) {
@@ -1145,6 +1194,7 @@ int main() {
   checkNight();
   checkClockModule();
   checkLink();
+  checkBrightness();
 
   printf(failures ? "%d check(s) FAILED\n" : "All checks passed\n", failures);
   return failures ? 1 : 0;

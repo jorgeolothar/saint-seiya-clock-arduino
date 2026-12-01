@@ -49,6 +49,16 @@
 //
 //    When a group turns on, its look fades in from the off look.
 //
+//    A group that looks brighter than its neighbors, in a small or white
+//    diorama for example, can take a share of the scene's brightness:
+//
+//    dimmed(70, { hour, LEDs, on look, off look, cycle ms, repeat }),
+//
+//    70 = 70% of the scene's brightness. Keep it to a modest cut: to dim
+//    the whole scene, lower its brightnessPercent instead, which keeps
+//    fades smoother. 70% of the light looks only a little dimmer; for a
+//    group that looks clearly dimmer, try 30% or less.
+//
 //  THE SETTINGS OF EACH SCENE
 //
 //    USE_... ....... remove the two slashes to switch the scene on
@@ -59,22 +69,33 @@
 //                    PL9823 or APA106
 //    ..._ORDER ..... RGB for 5mm LEDs, GRB for LED strips and rings.
 //                    If red and green look swapped, change it
-//    ..._POWER ..... the scene's power supply: { most milliamps,
-//                    milliamps per color }, as for RING_POWER in PART 3
-//                    of FlameClock.ino
-//    ..._LIGHTING .. SPOTLIGHT = only the current hour's groups are on
-//                    FILL = each group stays on from its hour until
-//                           the end of the cycle
-//                    FILL_AND_EMPTY = like the hours ring: each group
-//                           stays on for half the cycle from its hour,
-//                           so they light up one by one, then go out
-//                           one by one. The cycle is twice the highest
-//                           hour: 12 temples light up from midnight to
-//                           noon, and go out from noon to midnight
-//    ..._START ..... when hour 1 starts, as clockTime(hour, minute, 0)
+//
+//    Then the rest, by name, in this order (write all four):
+//
+//    .lighting ............ SPOTLIGHT = only the current hour's groups
+//                           are on
+//                           FILL = each group stays on from its hour
+//                           until the end of the cycle
+//                           FILL_AND_EMPTY = like the hours ring: each
+//                           group stays on for half the cycle from its
+//                           hour, so they light up one by one, then go
+//                           out one by one. The cycle is twice the
+//                           highest hour: 12 temples light up from
+//                           midnight to noon, and go out from noon to
+//                           midnight
+//    .start ............... when hour 1 starts, as clockTime(hour,
+//                           minute, 0)
+//    .power ............... the scene's power supply: { most milliamps,
+//                           milliamps per color }, as for RING_POWER in
+//                           PART 3 of FlameClock.ino
+//    .brightnessPercent ... the scene's brightness, 1 to 100. Every color
+//                           is dimmed by it, and by NIGHT_PERCENT at night.
+//                           It's a share of the light: 50% looks about
+//                           three quarters as bright, and 10% about a
+//                           third, because eyes see brightness on a curve
 //
 //  The cycle should fit a day evenly (8 or 12 hours, for example), or
-//  it starts again at ..._START every day.
+//  it starts again at .start every day.
 //
 // =====================================================================
 
@@ -85,28 +106,33 @@
 #include "SceneLooks.h"
 
 // ---------------------------------------------------------------------
-//  DEMO: one LED for each effect, and 4 for FLOW, always on: 12 LEDs.
+//  DEMO: one LED for each effect, a second FIRE dimmed to 10% next to
+//  the first, and 3 for FLOW, always on: 12 LEDs.
 //  Wire a 12-LED ring or strip to A3 and switch it on to see them all.
 // ---------------------------------------------------------------------
 // #define USE_DEMO
 #define DEMO_PIN   NANO_OR_ESP32(A3, 0)
 #define DEMO_CHIP  WS2812B
 #define DEMO_ORDER GRB      // GRB for a ring or strip, RGB for 5mm LEDs
-const PowerLimit DEMO_POWER = { 300, 20 };
-const Lighting DEMO_LIGHTING = SPOTLIGHT;
-const uint32_t DEMO_START = clockTime(0, 0, 0);
+constexpr SceneSettings DEMO = {
+  .lighting          = SPOTLIGHT,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 300, 20 },
+  .brightnessPercent = 50,
+};
 
-constexpr Group DEMO[] = {
+constexpr Group DEMO_GROUPS[] = {
 //  hour    LEDs  on look       off look  cycle ms  repeat                   amount
   { ALWAYS, 1,    SEA,          OFF,      5000,     REPEAT },                       // GRADIENT
   { ALWAYS, 1,    FIRE,         OFF,      2000,     REPEAT },                       // FLAME
+  dimmed(10, { ALWAYS, 1, FIRE, OFF,      2000,     REPEAT }),                      // The same, at 10%
   { ALWAYS, 1,    HEART,        OFF,      1000,     pauseThenRepeat(2000) },        // HEARTBEAT, every 3 s
   { ALWAYS, 1,    BEACON,       OFF,      3000,     REPEAT },                       // PULSES
   { ALWAYS, 1,    FAULTY_LIGHT, OFF,      0,        REPEAT },                       // FAILING
   { ALWAYS, 1,    STORM_SKY,    OFF,      0,        REPEAT,                  60 },  // LIGHTNING, more often
   { ALWAYS, 1,    FREEZE_RAY,   OFF,      4000,     pauseThenRepeat(3000) },        // BUILDUP, every 7 s
   { ALWAYS, 1,    FIREBALL,     OFF,      3000,     pauseThenRepeat(3000) },        // EXPLOSION, every 6 s
-  { ALWAYS, 4,    MOVING_RAINBOW, OFF,    3000,     REPEAT },                       // FLOW, along 4 LEDs
+  { ALWAYS, 3,    MOVING_RAINBOW, OFF,    3000,     REPEAT },                       // FLOW, along 3 LEDs
 };
 
 // ---------------------------------------------------------------------
@@ -126,11 +152,14 @@ constexpr Group DEMO[] = {
 #define SANCTUARY_PIN   NANO_OR_ESP32(10, 1)
 #define SANCTUARY_CHIP  WS2812B
 #define SANCTUARY_ORDER RGB
-const PowerLimit SANCTUARY_POWER = { 2000, 20 };   // A 5V 10A supply: 2 A covers every LED at full
-const Lighting SANCTUARY_LIGHTING = FILL_AND_EMPTY;
-const uint32_t SANCTUARY_START = clockTime(0, 0, 0);
+constexpr SceneSettings SANCTUARY = {
+  .lighting          = FILL_AND_EMPTY,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 2000, 20 },   // A 5V 10A supply: 2 A covers every LED at full
+  .brightnessPercent = 50,
+};
 
-constexpr Group SANCTUARY[] = {
+constexpr Group SANCTUARY_GROUPS[] = {
 //  hour                  LEDs  on look             off look  cycle ms  repeat                   amount
 //{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Athena's temple
   { 12,                   1,    ROYAL_DEMON_ROSE,   OFF,      6000,     REPEAT },                        // Pisces: Aphrodite
@@ -173,11 +202,14 @@ constexpr Group SANCTUARY[] = {
 #define ASGARD_PIN   NANO_OR_ESP32(11, 3)
 #define ASGARD_CHIP  WS2812B
 #define ASGARD_ORDER RGB
-const PowerLimit ASGARD_POWER = { 300, 20 };
-const Lighting ASGARD_LIGHTING = SPOTLIGHT;
-const uint32_t ASGARD_START = clockTime(0, 0, 0);
+constexpr SceneSettings ASGARD = {
+  .lighting          = SPOTLIGHT,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 300, 20 },
+  .brightnessPercent = 50,
+};
 
-constexpr Group ASGARD[] = {
+constexpr Group ASGARD_GROUPS[] = {
 //  hour  LEDs  on look  off look  cycle ms  repeat
   { 1,    2,    FROST,   OFF,      3000,     REPEAT },   // Temple 1
   { 2,    2,    FROST,   OFF,      3000,     REPEAT },   // Temple 2
@@ -197,11 +229,14 @@ constexpr Group ASGARD[] = {
 #define POSEIDON_PIN   NANO_OR_ESP32(12, 4)
 #define POSEIDON_CHIP  WS2812B
 #define POSEIDON_ORDER RGB
-const PowerLimit POSEIDON_POWER = { 300, 20 };
-const Lighting POSEIDON_LIGHTING = SPOTLIGHT;
-const uint32_t POSEIDON_START = clockTime(0, 0, 0);
+constexpr SceneSettings POSEIDON = {
+  .lighting          = SPOTLIGHT,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 300, 20 },
+  .brightnessPercent = 50,
+};
 
-constexpr Group POSEIDON[] = {
+constexpr Group POSEIDON_GROUPS[] = {
 //  hour  LEDs  on look  off look  cycle ms  repeat
   { 1,    2,    SEA,     OFF,      5000,     REPEAT },   // Temple 1
   { 2,    2,    SEA,     OFF,      5000,     REPEAT },   // Temple 2
@@ -221,11 +256,14 @@ constexpr Group POSEIDON[] = {
 #define HADES_PIN   NANO_OR_ESP32(A0, 5)
 #define HADES_CHIP  WS2812B
 #define HADES_ORDER RGB
-const PowerLimit HADES_POWER = { 300, 20 };
-const Lighting HADES_LIGHTING = SPOTLIGHT;
-const uint32_t HADES_START = clockTime(0, 0, 0);
+constexpr SceneSettings HADES = {
+  .lighting          = SPOTLIGHT,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 300, 20 },
+  .brightnessPercent = 50,
+};
 
-constexpr Group HADES[] = {
+constexpr Group HADES_GROUPS[] = {
 //  hour  LEDs  on look     off look  cycle ms  repeat
   { 1,    2,    UNDERWORLD, OFF,      3000,     REPEAT },   // Temple 1
   { 2,    2,    UNDERWORLD, OFF,      3000,     REPEAT },   // Temple 2

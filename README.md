@@ -232,15 +232,21 @@ How the two flames on a ring work together depends on their trails. Some ideas f
 
 The sketch can also light scenes on extra pins: groups of LEDs, like temples, that light up hour by hour. They're optional and switched off, so the clock doesn't need them. See **[SCENES.md](SCENES.md)**, and start with the [demo](SCENES.md#-the-demo): one LED for each effect.
 
-## ⚡ Power Limit
+## 💡 Brightness and Power Limit
 
-The clock estimates how much current its LEDs draw and dims them if it's more than the limit you set in `RING_POWER`, in **PART 3**:
+The rings' brightness and power limit sit together in **PART 3**:
 
 ```cpp
-const PowerLimit RING_POWER = { 400, 20 };   // most milliamps, milliamps per color
+const uint8_t RING_BRIGHTNESS_PERCENT = 25;   // 1 to 100
+const PowerLimit RING_POWER = { 400, 20 };    // most milliamps, milliamps per color
 ```
 
-**Milliamps per color** is what red, green or blue of one LED draws at full (about 20 for WS2812B; check your LEDs' datasheet). This is an estimate, not a measurement: keep the fuses in your wiring.
+- **`RING_BRIGHTNESS_PERCENT`** dims every color on the rings. Each [scene](SCENES.md#️-the-settings-of-each-scene) has its own brightness, so the temples can be brighter or dimmer than the clock.
+- **`RING_POWER`** is the most current the rings may draw. The clock estimates what they draw, and dims them further if it's more. **Milliamps per color** is what red, green or blue of one LED draws at full (about 20 for WS2812B; check your LEDs' datasheet). This is an estimate, not a measurement: keep the fuses in your wiring.
+
+The brightness, the night and the power limit dim the LEDs in one step, as the colors are sent, so fades stay smooth even when dim.
+
+**Brightness is a share of the light.** 50% gives half the light, which looks about three quarters as bright, because eyes see brightness on a curve. To make something look clearly dimmer, go lower than you'd think: 10% looks about a third as bright.
 
 ## 🌙 Night
 
@@ -252,7 +258,7 @@ const uint32_t NIGHT_START = clockTime(19, 0, 0);     // 7 in the evening
 const uint32_t MORNING_START = clockTime(7, 0, 0);    // 7 in the morning
 ```
 
-The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of `BRIGHTNESS_PERCENT`: at 25% brightness, 50% at night is about 12.5% of full. The test modes that hold still for checking colors are never dimmed.
+The LEDs dim over the half hour after `NIGHT_START`, and brighten over the half hour before `MORNING_START`. `NIGHT_PERCENT` is a share of each one's own brightness: rings at 25% are about 12.5% of full at night. The test modes that hold still for checking colors are never dimmed.
 
 ## 🔌 Wiring and Libraries
 
