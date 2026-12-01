@@ -3,12 +3,14 @@
 // =====================================================================
 //
 //  Reads and sets the time on the clock module. The sketch only uses the
-//  four functions below, whichever chip the module has:
+//  five functions below, whichever chip the module has:
 //
 //    clockModuleBegin() ............ false = the module was not found
 //    clockModuleLostTime() ......... true = its time is lost (first
 //                                    start, or its battery ran out)
 //    setClockModuleToUploadTime() .. sets it to the upload time
+//    setClockModuleTime(...) ....... sets it to a date and time (from
+//                                    the internet: USE_INTERNET_TIME)
 //    clockModuleTime(t) ............ reads the hour, minute and second.
 //                                    false = no answer: t is unchanged
 //
@@ -73,9 +75,21 @@ inline uint8_t hourFromRegister(uint8_t r) {
   return (r & 0x20) ? hour + 12 : hour;           // PM
 }
 
+// The 7 time registers for a date and time (year 2000 to 2099), as a
+// 24 hour clock. The weekday isn't used by the clock: it is set to 1.
+inline void timeRegisters(uint16_t year, uint8_t month, uint8_t day,
+                          uint8_t hour, uint8_t minute, uint8_t second, uint8_t reg[7]) {
+  reg[0] = toDigits(second);
+  reg[1] = toDigits(minute);
+  reg[2] = toDigits(hour);
+  reg[3] = 1;
+  reg[4] = toDigits(day);
+  reg[5] = toDigits(month);
+  reg[6] = toDigits(year % 100);
+}
+
 // The 7 time registers for the upload time, from the compiler's
-// __DATE__ __TIME__, for example "Nov 18 2026" "15:42:07". The weekday
-// isn't used by the clock: it is set to 1.
+// __DATE__ __TIME__, for example "Nov 18 2026" "15:42:07"
 inline void uploadTimeRegisters(const char *dateTime, uint8_t reg[7]) {
   const char *d = dateTime, *t = dateTime + 11;
   uint8_t month = d[0] == 'J' ? (d[1] == 'a' ? 1 : d[2] == 'n' ? 6 : 7)     // Jan, Jun, Jul
@@ -86,13 +100,7 @@ inline void uploadTimeRegisters(const char *dateTime, uint8_t reg[7]) {
   uint8_t day = (d[4] == ' ' ? 0 : (d[4] - '0') * 10) + (d[5] - '0');
   uint8_t year = (d[9] - '0') * 10 + (d[10] - '0');                         // 2026 = 26
   auto two = [](const char *p) { return (uint8_t)((p[0] - '0') * 10 + (p[1] - '0')); };
-  reg[0] = toDigits(two(t + 6));
-  reg[1] = toDigits(two(t + 3));
-  reg[2] = toDigits(two(t));                                                // 24 hour clock
-  reg[3] = 1;
-  reg[4] = toDigits(day);
-  reg[5] = toDigits(month);
-  reg[6] = toDigits(year);
+  timeRegisters(2000 + year, month, day, two(t), two(t + 3), two(t + 6), reg);
 }
 
 // The hour, minute and second from registers 0 to 2. false = they make
@@ -133,6 +141,12 @@ inline bool clockModuleLostTime() { return lostTime(rtc); }
 
 inline void setClockModuleToUploadTime() {
   rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
+  startCounting(rtc);
+}
+
+inline void setClockModuleTime(uint16_t year, uint8_t month, uint8_t day,
+                               uint8_t hour, uint8_t minute, uint8_t second) {
+  rtc.adjust(DateTime(year, month, day, hour, minute, second));
   startCounting(rtc);
 }
 
@@ -218,14 +232,25 @@ inline bool clockModuleLostTime() {
   return ds3231Read(DS3231_STATUS, &status, 1) && (status & DS3231_STOPPED);
 }
 
-// Sets the module to the upload time, and marks its time as good again
-inline void setClockModuleToUploadTime() {
-  uint8_t reg[7];
-  uploadTimeRegisters(__DATE__ __TIME__, reg);
+// Writes the 7 time registers, and marks the module's time as good again
+inline void ds3231SetTime(const uint8_t reg[7]) {
   uint8_t status;
   if (!ds3231Write(0, reg, 7) || !ds3231Read(DS3231_STATUS, &status, 1)) return;
   status &= ~DS3231_STOPPED;
   ds3231Write(DS3231_STATUS, &status, 1);
+}
+
+inline void setClockModuleToUploadTime() {
+  uint8_t reg[7];
+  uploadTimeRegisters(__DATE__ __TIME__, reg);
+  ds3231SetTime(reg);
+}
+
+inline void setClockModuleTime(uint16_t year, uint8_t month, uint8_t day,
+                               uint8_t hour, uint8_t minute, uint8_t second) {
+  uint8_t reg[7];
+  timeRegisters(year, month, day, hour, minute, second, reg);
+  ds3231SetTime(reg);
 }
 
 inline bool clockModuleTime(ClockTime &t) {

@@ -42,6 +42,8 @@
 extern Lights lights;
 void pickLights(Lights picked);   // As a short press would
 void nextFlamePicked();           // As a long press would
+uint32_t timeOfDay();             // The clock's time, in ms since midnight
+const char *timeSource();         // Where it comes from
 
 const char *const UPLOAD_USER = "upload";
 const char *const UPLOAD_REALM = "Saint Seiya Clock";
@@ -78,10 +80,16 @@ const char PAGE_START[] =
   "a{color:inherit}</style></head><body><h1>Saint Seiya Clock</h1>";
 const char PAGE_END[] = "</body></html>";
 
-// The board's address, at the bottom of each page: phones that can't
-// open NETWORK_NAME.local (most Android phones) use it instead
+// The bottom of each page: the clock's time and where it comes from,
+// and the board's address, for phones that can't open NETWORK_NAME.local
+// (most Android phones)
 inline String addressLine() {
-  return "<p><small>This board's address: http://" + WiFi.localIP().toString() + "</small></p>";
+  uint32_t seconds = timeOfDay() / 1000;
+  uint8_t hour = seconds / 3600, minute = seconds / 60 % 60, second = seconds % 60;
+  char time[16];
+  snprintf(time, sizeof(time), "%u:%02u:%02u %s", (hour + 11) % 12 + 1, minute, second, hour < 12 ? "AM" : "PM");
+  return String("<p><small>The time: ") + time + ", from " + timeSource() + ".<br>"
+         "This board's address: http://" + WiFi.localIP().toString() + "</small></p>";
 }
 
 // Back to the controls after a tap, so a reload doesn't tap again

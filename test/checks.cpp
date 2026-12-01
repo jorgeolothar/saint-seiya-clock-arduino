@@ -1020,6 +1020,14 @@ static void checkClockModule() {
   check(fromDigits(reg[5]) >= 1 && fromDigits(reg[5]) <= 12 && fromDigits(reg[4]) >= 1 && fromDigits(reg[4]) <= 31 &&
         hourFromRegister(reg[2]) <= 23 && fromDigits(reg[1]) <= 59 && fromDigits(reg[0]) <= 59,
         "this compiler's own __DATE__ and __TIME__");
+  timeRegisters(2027, 3, 14, 3, 0, 5, reg);               // As the internet sets it
+  ClockTime set;
+  check(reg[0] == 0x05 && reg[1] == 0x00 && reg[2] == 0x03 && reg[4] == 0x14 && reg[5] == 0x03 && reg[6] == 0x27 &&
+        timeFromRegisters(reg, set) && set.hour == 3 && set.minute == 0 && set.second == 5,
+        "a date and time from the internet: Mar 14 2027, 3:00:05, and read back the same");
+  timeRegisters(2030, 12, 31, 23, 59, 59, reg);
+  check(timeFromRegisters(reg, set) && set.hour == 23 && set.minute == 59 && set.second == 59 && reg[6] == 0x30,
+        "the last second of a year");
 }
 
 static bool feedAll(LinkReader &reader, const uint8_t *bytes, int count, LinkMessage &m) {

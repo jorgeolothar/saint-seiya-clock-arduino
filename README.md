@@ -103,7 +103,7 @@ At about 3:30 in the afternoon:
    | [Flames.h](FlameClock/Flames.h) | The clock's flames. |
    | [Colors.h](FlameClock/Colors.h) | The named colors the flames use. |
    | [Scenes.h](FlameClock/Scenes.h), [SceneLooks.h](FlameClock/SceneLooks.h) | Optional scenes, switched off. See [SCENES.md](SCENES.md). |
-   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h), [WebPage.h](FlameClock/WebPage.h) | The building blocks. No need to open them. |
+   | [LookTypes.h](FlameClock/LookTypes.h), [ClockTypes.h](FlameClock/ClockTypes.h), [SceneTypes.h](FlameClock/SceneTypes.h), [Effects.h](FlameClock/Effects.h), [SceneDriver.h](FlameClock/SceneDriver.h), [Power.h](FlameClock/Power.h), [ClockModule.h](FlameClock/ClockModule.h), [Link.h](FlameClock/Link.h), [WebPage.h](FlameClock/WebPage.h), [InternetTime.h](FlameClock/InternetTime.h) | The building blocks. No need to open them. |
 
 2. Install the libraries (see [Wiring and Libraries](#-wiring-and-libraries)).
 3. Open **FlameClock.ino** in the Arduino IDE. The other files show up as tabs.
@@ -296,7 +296,7 @@ A clock module keeps the real time, even while the clock is unplugged. Without o
 | VCC | 5V |
 | GND | GND |
 
-To use it, remove the two slashes in front of `#define USE_RTC` in **PART 1**. If your module's chip isn't a DS3231, also set `RTC_CHIP` in **PART 4**. The first time, the module is set to your computer's time when you upload, so check your computer's clock first. **PART 4** of `FlameClock.ino` also explains how to change the time for daylight saving, and which battery to use.
+To use it, remove the two slashes in front of `#define USE_RTC` in **PART 1**. If your module's chip isn't a DS3231, also set `RTC_CHIP` in **PART 4**. The first time, the module is set to your computer's time when you upload, so check your computer's clock first. **PART 4** of `FlameClock.ino` also explains how to change the time for daylight saving, and which battery to use. On an ESP32 with Wi-Fi, the internet can keep it set instead, daylight saving included: see [Internet time](#️-internet-time).
 
 ### 📚 Required Libraries
 
@@ -390,6 +390,19 @@ On an ESP32, the sketch can serve a web page with the button's controls, for any
 - **Next flame:** like holding the button.
 
 **Uploads** need the user name `upload` and your upload password. Under **Upload a new sketch**, the page shows when the running sketch was uploaded. In the Arduino IDE, **Sketch → Export Compiled Binary**, then pick `FlameClock.ino.bin` from the `build` folder inside the sketch's folder, and press **Upload**.
+
+The bottom of each page shows the clock's time and where it comes from: the internet, the clock module, or the board's own count.
+
+### 🕰️ Internet time
+
+With Wi-Fi on, the board can also take the time from the internet, and follow daylight saving time by itself:
+
+1. Turn on `USE_INTERNET_TIME` in **PART 1**.
+2. Set `TIME_ZONE` in **PART 3** to your time zone, with its daylight saving rules. The comments list some, like `"CST6CDT,M3.2.0,M11.1.0"` for US Central. For others, look up your city in [this list](https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv).
+
+The board then asks a time server for the time about once an hour, and uses it while it's fresh: synced within the last day. After each sync, it also sets the [clock module](#-optional-clock-module-rtc), if you have one, so the module has the right time when the internet is down or after a power cut. Until the first sync, and whenever the internet time is over a day old, the clock runs on the module as before.
+
+On two boards, only the scenes board needs it: the rings board takes its time over the link, as always.
 
 **Good to know:**
 

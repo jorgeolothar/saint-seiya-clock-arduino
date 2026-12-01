@@ -80,6 +80,7 @@
 //    ClockModule.h .... reads and sets the clock module's time
 //    Link.h ........... joins a clock split over two boards
 //    WebPage.h ........ the web page: controls and uploads, on an ESP32
+//    InternetTime.h ... the time from the internet, on an ESP32
 //
 // =====================================================================
 
@@ -174,6 +175,14 @@ const Lights START_LIGHTS = LIGHTS_NORMAL;
 //   Yes .. remove the two slashes at the start of the next line, and read
 //          the Wi-Fi notes in PART 4.
 // #define USE_WIFI
+
+// Set the time from the internet? Only with USE_WIFI. The clock then
+// follows daylight saving time by itself, and keeps the clock module (if
+// you have one) set, for when the internet is down.
+//   No ... leave the next line as it is.
+//   Yes .. remove the two slashes at the start of the next line, and set
+//          TIME_ZONE in PART 3.
+// #define USE_INTERNET_TIME
 
 // Dim the LEDs at night? From NIGHT_START to MORNING_START, the rings
 // and scenes dim to this % of their own brightness (the rings' in
@@ -305,6 +314,21 @@ const bool REMEMBER_CHOICES = true;
 #define WIFI_POWER WIFI_POWER_8_5dBm  // How strongly it transmits. An ESP32-C3 Super Mini can't join
                                       // at full power (WIFI_POWER_19_5dBm); others can go up to it.
 
+// The time from the internet (USE_INTERNET_TIME, PART 1): your time
+// zone, with its daylight saving rules, between the quotes. Some:
+//   "EST5EDT,M3.2.0,M11.1.0" ....... US Eastern
+//   "CST6CDT,M3.2.0,M11.1.0" ....... US Central
+//   "MST7MDT,M3.2.0,M11.1.0" ....... US Mountain
+//   "MST7" ......................... Arizona (no daylight saving)
+//   "PST8PDT,M3.2.0,M11.1.0" ....... US Pacific
+//   "GMT0BST,M3.5.0/1,M10.5.0" ..... UK
+//   "CET-1CEST,M3.5.0,M10.5.0/3" ... Central Europe
+//   "CST6" ......................... Mexico City (no daylight saving)
+// Others: look up your city in the list at
+// https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
+#define TIME_ZONE ""
+#define TIME_SERVER "pool.ntp.org"    // Where the time comes from
+
 // The scenes' pins, chips and power limits are in Scenes.h
 
 // =====================================================================
@@ -316,7 +340,9 @@ const bool REMEMBER_CHOICES = true;
 //    computer's time at the moment you upload. Check your computer's
 //    clock first.
 //  - Its battery keeps the time while the clock is unplugged.
-//  - It does not change for daylight saving time. To set the time again:
+//  - With USE_INTERNET_TIME (PART 1), the internet sets it, daylight
+//    saving included. Without it, it does not change for daylight saving
+//    time. To set the time again:
 //    remove the two slashes from "// #define SET_RTC_NOW" below, upload,
 //    then put the slashes back and upload again. (Without the second
 //    upload, it goes back to the upload time every time it is plugged in.)
@@ -408,6 +434,7 @@ const bool REMEMBER_CHOICES = true;
   #undef USE_POSEIDON
   #undef USE_HADES
   #undef USE_RTC
+  #undef USE_INTERNET_TIME             // The time comes from the scenes board
   #ifndef ARDUINO_ARCH_ESP32
     #undef USE_WIFI                    // A Nano has no Wi-Fi
   #endif
@@ -416,6 +443,7 @@ const bool REMEMBER_CHOICES = true;
 #include "ClockModule.h"
 #include "Link.h"
 #include "WebPage.h"
+#include "InternetTime.h"
 
 #define MAX_RINGS 4
 #define LED_PER_RING 12   // The clock face needs exactly 12 LEDs per ring
@@ -595,6 +623,13 @@ uint32_t timeOfDay() {
     uint32_t speed = (BEHAVIOR == MODE_ACCELERATED) ? ACCELERATED_SPEED : 1;
     return (linkTime + (millis() - linkAt) * speed) % DAY_MS;
   }
+#ifdef USE_INTERNET_TIME
+  struct tm local;
+  uint16_t ms;
+  if (BEHAVIOR != MODE_ACCELERATED && internetLocalTime(local, ms)) {
+    return ((local.tm_hour * 60UL + local.tm_min) * 60UL + local.tm_sec) * 1000UL + ms;
+  }
+#endif
 #ifdef USE_RTC
   if (BEHAVIOR != MODE_ACCELERATED) return rtcTimeOfDay();
 #endif
@@ -605,6 +640,36 @@ uint32_t timeOfDay() {
   lastTick = now;
   return countedTime;
 }
+
+// Where timeOfDay() takes the time from, for the web page
+const char *timeSource() {
+  if (BEHAVIOR != MODE_REGULAR) return "a test mode (BEHAVIOR, PART 2)";
+  if (THIS_BOARD == RINGS_BOARD) return linkHeard ? "the scenes board" : "its own count, until the scenes board is heard";
+#ifdef USE_INTERNET_TIME
+  struct tm local;
+  uint16_t ms;
+  if (internetLocalTime(local, ms)) return "the internet";
+#endif
+#ifdef USE_RTC
+  return "the clock module";
+#else
+  return "its own count since it started (no clock module)";
+#endif
+}
+
+#ifdef USE_INTERNET_TIME
+// Sets the clock module to the internet's time, after each sync
+void keepClockModuleSet() {
+#ifdef USE_RTC
+  struct tm local;
+  uint16_t ms;
+  if (internetLocalTime(local, ms)) {
+    setClockModuleTime(local.tm_year + 1900, local.tm_mon + 1, local.tm_mday,
+                       local.tm_hour, local.tm_min, local.tm_sec);
+  }
+#endif
+}
+#endif
 
 // Length of one step (one LED) in milliseconds
 uint32_t stepLength(Unit unit) {
@@ -1124,6 +1189,9 @@ void setup() {
 void loop() {
 #ifdef USE_WIFI
   wifiLoop();
+#endif
+#ifdef USE_INTERNET_TIME
+  if (internetTimeLoop()) keepClockModuleSet();    // A sync just came in
 #endif
 #if THIS_BOARD == RINGS_BOARD
   readLink();                                      // The button is on the scenes board
