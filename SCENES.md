@@ -34,15 +34,16 @@ The **Demo** scene shows every effect at once, so you can see them before settin
 |---|---|---|
 | 1 | [`GRADIENT`](README.md#️-making-your-own-flame) | `SEA` |
 | 2 | [`FLAME`](README.md#️-making-your-own-flame) | `FIRE` |
-| 3 | [`HEARTBEAT`](#-heartbeat-looks) | `HEART`, with a pause: it beats every 3 seconds |
-| 4 | [`PULSES`](#-pulse-looks) | `BEACON` |
-| 5 | [`FAILING`](#-failing-lights) | `FAULTY_LIGHT` |
-| 6 | [`LIGHTNING`](#️-lightning) | `STORM_SKY`, with its own amount of 60, so it strikes more often |
-| 7 | [`BUILDUP`](#-buildup-looks) | `FREEZE_RAY`, with a pause: it charges every 7 seconds |
-| 8 | [`EXPLOSION`](#-explosions) | `FIREBALL`, with a pause: it goes off every 6 seconds |
-| 9 – 12 | [`FLOW`](#-flowing-looks) | `MOVING_RAINBOW`, traveling along 4 LEDs |
+| 3 | [`FLAME`](README.md#️-making-your-own-flame), [dimmed](#️-setting-up-the-groups) | `FIRE` again, with `dimmed(10, ...)`: 10% of the scene's light, next to the full one. It looks about a third as bright: eyes see brightness on a curve |
+| 4 | [`HEARTBEAT`](#-heartbeat-looks) | `HEART`, with a pause: it beats every 3 seconds |
+| 5 | [`PULSES`](#-pulse-looks) | `BEACON` |
+| 6 | [`FAILING`](#-failing-lights) | `FAULTY_LIGHT` |
+| 7 | [`LIGHTNING`](#️-lightning) | `STORM_SKY`, with its own amount of 60, so it strikes more often |
+| 8 | [`BUILDUP`](#-buildup-looks) | `FREEZE_RAY`, with a pause: it charges every 7 seconds |
+| 9 | [`EXPLOSION`](#-explosions) | `FIREBALL`, with a pause: it goes off every 6 seconds |
+| 10 – 12 | [`FLOW`](#-flowing-looks) | `MOVING_RAINBOW`, traveling along 3 LEDs |
 
-Its lines in **Scenes.h** are also an example of a group's own amount and of `pauseThenRepeat`.
+Its lines in **Scenes.h** are also an example of a group's own amount, of `pauseThenRepeat`, and of `dimmed()`.
 
 ## 🔛 Switching a scene on
 

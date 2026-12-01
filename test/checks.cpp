@@ -205,18 +205,27 @@ static void checkScenes() {
   printf("The scenes in Scenes.h:\n");
   check(NUM_SCENES == 5, "all five scenes compile (run.sh switches them all on)");
   const Scene &demoScene = *SCENES[0];
-  bool allOn = true;
-  int shown[FLOW + 1] = {};
+  bool allOn = true, dimmedNextToItsTwin = false;
+  int shown[FLOW + 1] = {}, dimmedGroups = 0;
   for (uint8_t i = 0; i < demoScene.groupCount; i++) {
     const Group group = demoScene.groups[i].get();
     allOn = allOn && group.hour == ALWAYS && (group.on->effect == FLOW ? group.ledCount > 1 : group.ledCount == 1);
-    shown[group.on->effect]++;
+    if (group.brightness == 255) {
+      shown[group.on->effect]++;
+    } else {
+      dimmedGroups++;
+      if (i > 0) {
+        const Group before = demoScene.groups[i - 1].get();
+        dimmedNextToItsTwin = before.on == group.on && before.brightness == 255 && group.brightness == 10 * 255 / 100;
+      }
+    }
   }
   bool eachOnce = true;
   for (int e = GRADIENT; e <= FLOW; e++) eachOnce = eachOnce && shown[e] == 1;
-  check(demoScene.groupCount == FLOW + 1 && allOn, "the demo: 1 LED for each effect (a few for FLOW), always on");
+  check(demoScene.groupCount == FLOW + 2 && allOn, "the demo: 1 LED for each effect, and a dimmed one (a few for FLOW), always on");
   check(demoScene.ledCount == 12, "12 LEDs: a 12-LED ring shows it all");
-  check(eachOnce, "it shows every effect, once");
+  check(eachOnce, "it shows every effect, once at full brightness");
+  check(dimmedGroups == 1 && dimmedNextToItsTwin, "and one dimmed(10) group, right after the same look at full");
   check(timesUsed(DEMO_PIN) == 1 && timesUsed(RING1_PIN) == 1 && timesUsed(UNUSED_PIN) == MAX_RINGS - NUM_CLOCKS + 1,   // + the link, on one board
         "every pin in use has one job, and the unused ring pins are left out");
   const Scene &sanctuaryScene = *SCENES[1];

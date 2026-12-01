@@ -102,7 +102,8 @@
 #include "SceneLooks.h"
 
 // ---------------------------------------------------------------------
-//  DEMO: one LED for each effect, and 4 for FLOW, always on: 12 LEDs.
+//  DEMO: one LED for each effect, a second FIRE dimmed to 10% next to
+//  the first, and 3 for FLOW, always on: 12 LEDs.
 //  Wire a 12-LED ring or strip to A3 and switch it on to see them all.
 // ---------------------------------------------------------------------
 // #define USE_DEMO
@@ -120,13 +121,14 @@ constexpr Group DEMO_GROUPS[] = {
 //  hour    LEDs  on look       off look  cycle ms  repeat                   amount
   { ALWAYS, 1,    SEA,          OFF,      5000,     REPEAT },                       // GRADIENT
   { ALWAYS, 1,    FIRE,         OFF,      2000,     REPEAT },                       // FLAME
+  dimmed(10, { ALWAYS, 1, FIRE, OFF,      2000,     REPEAT }),                      // The same, at 10%
   { ALWAYS, 1,    HEART,        OFF,      1000,     pauseThenRepeat(2000) },        // HEARTBEAT, every 3 s
   { ALWAYS, 1,    BEACON,       OFF,      3000,     REPEAT },                       // PULSES
   { ALWAYS, 1,    FAULTY_LIGHT, OFF,      0,        REPEAT },                       // FAILING
   { ALWAYS, 1,    STORM_SKY,    OFF,      0,        REPEAT,                  60 },  // LIGHTNING, more often
   { ALWAYS, 1,    FREEZE_RAY,   OFF,      4000,     pauseThenRepeat(3000) },        // BUILDUP, every 7 s
   { ALWAYS, 1,    FIREBALL,     OFF,      3000,     pauseThenRepeat(3000) },        // EXPLOSION, every 6 s
-  { ALWAYS, 4,    MOVING_RAINBOW, OFF,    3000,     REPEAT },                       // FLOW, along 4 LEDs
+  { ALWAYS, 3,    MOVING_RAINBOW, OFF,    3000,     REPEAT },                       // FLOW, along 3 LEDs
 };
 
 // ---------------------------------------------------------------------
