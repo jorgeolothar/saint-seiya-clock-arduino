@@ -91,6 +91,15 @@ Groups can share an hour. A throne can be several groups, each with its own look
 
 This saves writing a new look for each amount, and each look you write takes a little memory, while an amount on a line takes none.
 
+**A group's own brightness.** A group that looks brighter than its neighbors, in a small or white diorama for example, can take a share of the scene's brightness with `dimmed()`:
+
+```cpp
+  { 10, 1, DRAGON_COSMOS, OFF, 2000, REPEAT },                           // Capricorn: Shiryu, the scene's brightness
+  dimmed(70, { 10, 1, EXCALIBUR, OFF, 800, pauseThenRepeat(4000) }),    // Capricorn: Shura, 70% of it
+```
+
+Keep it to a modest cut, like 60 to 90%. A group's dimming changes its colors before they're sent, so a deeply dimmed group has fewer steps to fade through. To dim a whole scene, lower its `brightnessPercent` instead: see [the settings of each scene](#️-the-settings-of-each-scene).
+
 </details>
 
 ## ⚙️ The settings of each scene
@@ -103,16 +112,33 @@ This saves writing a new look for each amount, and each look you write takes a l
 | `..._PIN` | The Arduino pin the chain's DIN is wired to. A0 to A3 work as well as D2 to D13. Each scene needs a pin of its own, not used by a ring or the button |
 | `..._CHIP` | The LED chip: `WS2812B`, or for 5mm LEDs often `PL9823` or `APA106` |
 | `..._ORDER` | `RGB` for 5mm LEDs, `GRB` for LED strips and rings. The four temple scenes come set to `RGB`, the demo to `GRB`. If red and green look swapped, change it |
-| `..._POWER` | The scene's power limit: `{ most milliamps, milliamps per color }`. See [Power limit](#-power-limit) |
-| `..._LIGHTING` | `SPOTLIGHT` lights only the current hour's groups. `FILL` keeps each group on from its hour until the end of the cycle. `FILL_AND_EMPTY` works like the hours ring: see below |
-| `..._START` | When hour 1 starts, as `clockTime(hour, minute, 0)` |
 
-The cycle should fit a day evenly (8 or 12 hours, for example). If it doesn't, it starts again at `..._START` every day.
-
-**`FILL_AND_EMPTY`** mirrors the hours ring: the groups light up one by one, then go out one by one in the same order. Its cycle is twice the highest hour, and each group stays on for half of it. For the Sanctuary, with `SANCTUARY_START` at midnight, the cycle is 24 hours and every temple burns for 12: Aries from midnight to noon, Taurus from 1 AM to 1 PM, through Pisces from 11 AM to 11 PM. Give Athena's temple the hour `SECOND_HALF_OF_CYCLE`, and it lights from noon to midnight, as the temples go out. A group with `FIRST_HALF_OF_CYCLE` lights from midnight to noon instead, while they light up:
+The rest of a scene's settings go in one block, each by name. Keep them in this order and write all four:
 
 ```cpp
-const Lighting SANCTUARY_LIGHTING = FILL_AND_EMPTY;
+constexpr SceneSettings SANCTUARY = {
+  .lighting          = FILL_AND_EMPTY,
+  .start             = clockTime(0, 0, 0),
+  .power             = { 2000, 20 },
+  .brightnessPercent = 50,
+};
+```
+
+| Setting | What it means |
+|---|---|
+| `.lighting` | `SPOTLIGHT` lights only the current hour's groups. `FILL` keeps each group on from its hour until the end of the cycle. `FILL_AND_EMPTY` works like the hours ring: see below |
+| `.start` | When hour 1 starts, as `clockTime(hour, minute, 0)` |
+| `.power` | The scene's power limit: `{ most milliamps, milliamps per color }`. See [Power limit](#-power-limit) |
+| `.brightnessPercent` | The scene's brightness, 1 to 100. Every color in the scene is dimmed by it, and by `NIGHT_PERCENT` at night. The rings have their own, `RING_BRIGHTNESS_PERCENT` in PART 3 of `FlameClock.ino` |
+
+The scene's groups follow, in `SANCTUARY_GROUPS`. A missing or zero `brightnessPercent` stops the upload with a message, rather than leaving the scene dark.
+
+The cycle should fit a day evenly (8 or 12 hours, for example). If it doesn't, it starts again at `.start` every day.
+
+**`FILL_AND_EMPTY`** mirrors the hours ring: the groups light up one by one, then go out one by one in the same order. Its cycle is twice the highest hour, and each group stays on for half of it. For the Sanctuary, with `.start` at midnight, the cycle is 24 hours and every temple burns for 12: Aries from midnight to noon, Taurus from 1 AM to 1 PM, through Pisces from 11 AM to 11 PM. Give Athena's temple the hour `SECOND_HALF_OF_CYCLE`, and it lights from noon to midnight, as the temples go out. A group with `FIRST_HALF_OF_CYCLE` lights from midnight to noon instead, while they light up:
+
+```cpp
+  .lighting          = FILL_AND_EMPTY,
 ...
 //  hour                  LEDs  on look    off look  cycle ms  repeat
   { 12,                   2,    COOL,      OFF,      2000,     REPEAT },   // Pisces
@@ -151,7 +177,7 @@ Scene looks are written the same way as flames: see [Making your own flame](READ
 
 > 🌈 **Rainbow looks** (`RAINBOW_COLORS`, like `RAINBOW_GLOW` and `RAINBOW_EMBER`) spread the rainbow across each group's own LEDs, and every group starts it over at red. A 1-LED group is always red, and a 2-LED group is red and aqua. The hues don't move over time.
 
-> 🔅 **Dim colors** are dimmed again by `BRIGHTNESS_PERCENT` in PART 3 of `FlameClock.ino` (25% as the sketch comes). At that setting, a dim rainbow color needs about 30% or more to show, for example `rainbowColor(35, 0)`. A color that's mostly one of red, green or blue, like `DARK_RED`, can go dimmer.
+> 🔅 **Dim colors** are dimmed again by the scene's `brightnessPercent` (50% as the sketch comes). At that setting, a dim rainbow color needs about 15% or more to show, for example `rainbowColor(20, 0)`. A color that's mostly one of red, green or blue, like `DARK_RED`, can go dimmer.
 
 ### 💓 Heartbeat looks
 
@@ -366,11 +392,13 @@ The scenes follow the clock's `BEHAVIOR` setting in **PART 2** of `FlameClock.in
 
 ## ⚡ Power limit
 
-Each scene estimates how much current its LEDs draw, and dims them if it's more than its `..._POWER` limit:
+Each scene estimates how much current its LEDs draw, and dims them if it's more than its `.power` limit:
 
 ```cpp
-const PowerLimit SANCTUARY_POWER = { 300, 20 };   // most milliamps, milliamps per color
+  .power             = { 2000, 20 },   // most milliamps, milliamps per color
 ```
+
+The dimming happens as the colors are sent, together with the scene's brightness and the night's, so fades stay smooth.
 
 **Milliamps per color** is what red, green or blue of one LED draws at full (about 20 for WS2812B; check your LEDs' datasheet). This is an estimate, not a measurement: keep the fuses in your wiring.
 

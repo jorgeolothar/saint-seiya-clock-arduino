@@ -46,9 +46,19 @@ struct WS2812 {};
 struct PL9823 {};
 struct APA106 {};
 
+// One strip's output: the sketch dims each one as it is sent
+struct CLEDController {
+  CRGB correction = CRGB(255, 255, 255);
+  CLEDController &setCorrection(CRGB c) { correction = c; return *this; }
+};
+
 struct StubFastLED {
   uint8_t brightness = 255;
-  template <typename CHIP, int PIN, EOrder ORDER> void addLeds(CRGB *, int) {}
+  CLEDController outputs[16];    // One per addLeds(), in order
+  int outputCount = 0;
+  template <typename CHIP, int PIN, EOrder ORDER> CLEDController &addLeds(CRGB *, int) {
+    return outputs[outputCount++ % 16];
+  }
   void setBrightness(uint8_t b) { brightness = b; }
   uint8_t getBrightness() { return brightness; }
   unsigned long shows = 0;       // How many times show() was called: the frames sent

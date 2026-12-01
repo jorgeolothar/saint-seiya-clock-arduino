@@ -60,13 +60,27 @@ struct Group {
   Repeat repeat;          // REPEAT, ONCE_HOLD or ONCE_OFF
   uint16_t pauseMs;       // With REPEAT: the wait between cycles, in thousandths of a second
   uint8_t amount;         // The on look's amount for this group, or LOOK_AMOUNT for its own
+  uint8_t brightness;     // Its share of the scene's brightness: 255 = all of it (see dimmed())
 
   constexpr Group(uint8_t onHour, uint8_t leds, const Look &onLook, const Look &offLook,
                   uint16_t cycle, Again again, uint8_t amt = LOOK_AMOUNT)
     : hour(onHour), ledCount(leds), on(&onLook), off(&offLook), cycleMs(cycle),
-      repeat(again.repeat), pauseMs(again.pauseMs), amount(amt) {}
+      repeat(again.repeat), pauseMs(again.pauseMs), amount(amt), brightness(255) {}
+  constexpr Group(const Group &g, uint8_t bright)   // The same group, at another brightness
+    : hour(g.hour), ledCount(g.ledCount), on(g.on), off(g.off), cycleMs(g.cycleMs),
+      repeat(g.repeat), pauseMs(g.pauseMs), amount(g.amount), brightness(bright) {}
   Group() = default;      // An empty group, to copy one out of program space into
 };
+
+// ---- A group at a % of its scene's brightness, to balance it against
+// its neighbors: dimmed(70, { 11, 2, AURORA_CLASH, OFF, 4000, REPEAT }).
+// Keep it to a modest cut: to dim a whole scene, lower its
+// brightnessPercent instead, which keeps fades smoother. ----
+int DIMMED_GOES_FROM_1_TO_100();   // Never defined: a dimmed() outside 1 to 100 stops the build here
+constexpr Group dimmed(int percent, const Group &group) {
+  return (percent < 1 || percent > 100) ? Group(group, (uint8_t)DIMMED_GOES_FROM_1_TO_100())
+                                        : Group(group, (uint8_t)(percent * 255 / 100));
+}
 
 // ---- Something kept in program space (flash) instead of memory ----
 // The Uno has 32 KB of program space but only 2 KB of memory, and
@@ -126,6 +140,21 @@ template <size_t N> constexpr bool cycleFitsADay(const Group (&list)[N], Lightin
   return cycleHours(lastHourFrom(list, N, 1), light) <= 24;
 }
 
+// ---- A scene's settings, written in Scenes.h with their names:
+//   constexpr SceneSettings SANCTUARY = {
+//     .lighting          = FILL_AND_EMPTY,
+//     .start             = clockTime(0, 0, 0),
+//     .power             = { 2000, 20 },
+//     .brightnessPercent = 50,
+//   };
+// Keep them in this order, and write all four. ----
+struct SceneSettings {
+  Lighting lighting;           // SPOTLIGHT, FILL or FILL_AND_EMPTY
+  uint32_t start;              // When hour 1 starts, in milliseconds since midnight
+  PowerLimit power;            // The scene's power supply
+  uint8_t brightnessPercent;   // The scene's brightness, 1 to 100
+};
+
 // ---- A scene: a chain of groups on one data pin ----
 struct Scene {
   const InFlash<Group> *groups;   // The groups, in the order they are wired, in program space
@@ -136,14 +165,16 @@ struct Scene {
   CRGB *leds;               // The scene's LEDs
   uint16_t ledCount;
   PowerLimit power;         // The scene's power supply
+  uint8_t brightness;       // The scene's brightness: 255 = full
   uint16_t flickerSpot;     // Where the scene's LEDs start in the flicker pattern
 
-  // Written as Scene(SCENE_GROUPS(list), leds, ...)
+  // Written as Scene(SCENE_GROUPS(list), leds, settings, flicker spot)
   template <size_t N>
   constexpr Scene(const Group (&list)[N], const InFlash<Group> (&stored)[N], CRGB *sceneLeds,
-                  Lighting light, uint32_t start, PowerLimit limit, uint16_t spot)
-    : groups(stored), groupCount(N), hours(cycleHours(lastHourFrom(list, N, 1), light)), lighting(light),
-      startMs(start), leds(sceneLeds), ledCount(ledsFrom(list, N)), power(limit), flickerSpot(spot) {
+                  const SceneSettings &settings, uint16_t spot)
+    : groups(stored), groupCount(N), hours(cycleHours(lastHourFrom(list, N, 1), settings.lighting)),
+      lighting(settings.lighting), startMs(settings.start), leds(sceneLeds), ledCount(ledsFrom(list, N)),
+      power(settings.power), brightness((uint8_t)(settings.brightnessPercent * 255 / 100)), flickerSpot(spot) {
     static_assert(N <= 255, "A scene can hold up to 255 groups");
   }
 };

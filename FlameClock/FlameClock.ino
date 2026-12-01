@@ -176,8 +176,8 @@ const Lights START_LIGHTS = LIGHTS_NORMAL;
 // #define USE_WIFI
 
 // Dim the LEDs at night? From NIGHT_START to MORNING_START, the rings
-// and scenes dim to this % of their brightness (BRIGHTNESS_PERCENT, in
-// PART 3), over half an hour.
+// and scenes dim to this % of their own brightness (the rings' in
+// PART 3, each scene's in Scenes.h), over half an hour.
 //   100 ... no dimming (the night setting is off)
 //   50 .... half the brightness at night
 const uint8_t NIGHT_PERCENT = 50;
@@ -241,11 +241,12 @@ const uint32_t ACCELERATED_SPEED = 60;
 //  Most people never need to change these.
 // =====================================================================
 
-// Brightness of all the LEDs, in %: 0 = off, 100 = full. Keep it low when
-// the clock is powered from a computer's USB port. Every color is dimmed
-// by it, so a dim color dims even more.
-const uint8_t BRIGHTNESS_PERCENT = 25;
-static_assert(BRIGHTNESS_PERCENT <= 100, "BRIGHTNESS_PERCENT goes up to 100");
+// Brightness of the rings, in %: 1 to 100 = full. Every color is dimmed
+// by it, so a dim color dims even more. Each scene has its own, in
+// Scenes.h.
+const uint8_t RING_BRIGHTNESS_PERCENT = 25;
+static_assert(RING_BRIGHTNESS_PERCENT >= 1 && RING_BRIGHTNESS_PERCENT <= 100,
+              "RING_BRIGHTNESS_PERCENT goes from 1 to 100");
 
 // The most current the rings may draw, so the clock dims itself instead
 // of asking too much from its power supply:
@@ -431,29 +432,34 @@ CRGB leds[MAX_RINGS][LED_PER_RING];         // One row of LEDs per ring
 // The scenes switched on in Scenes.h: their LEDs, and where each
 // one starts in the flicker pattern
 #ifdef USE_DEMO
-CRGB demoLeds[ledsIn(DEMO)];
-const Scene demo(SCENE_GROUPS(DEMO), demoLeds, DEMO_LIGHTING, DEMO_START, DEMO_POWER, 36000);
-static_assert(cycleFitsADay(DEMO, DEMO_LIGHTING), "DEMO (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
+CRGB demoLeds[ledsIn(DEMO_GROUPS)];
+const Scene demo(SCENE_GROUPS(DEMO_GROUPS), demoLeds, DEMO, 36000);
+static_assert(DEMO.brightnessPercent >= 1 && DEMO.brightnessPercent <= 100, "DEMO (Scenes.h): .brightnessPercent goes from 1 to 100 (a missing one counts as 0)");
+static_assert(cycleFitsADay(DEMO_GROUPS, DEMO.lighting), "DEMO (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
 #endif
 #ifdef USE_SANCTUARY
-CRGB sanctuaryLeds[ledsIn(SANCTUARY)];
-const Scene sanctuary(SCENE_GROUPS(SANCTUARY), sanctuaryLeds, SANCTUARY_LIGHTING, SANCTUARY_START, SANCTUARY_POWER, 4000);
-static_assert(cycleFitsADay(SANCTUARY, SANCTUARY_LIGHTING), "SANCTUARY (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
+CRGB sanctuaryLeds[ledsIn(SANCTUARY_GROUPS)];
+const Scene sanctuary(SCENE_GROUPS(SANCTUARY_GROUPS), sanctuaryLeds, SANCTUARY, 4000);
+static_assert(SANCTUARY.brightnessPercent >= 1 && SANCTUARY.brightnessPercent <= 100, "SANCTUARY (Scenes.h): .brightnessPercent goes from 1 to 100 (a missing one counts as 0)");
+static_assert(cycleFitsADay(SANCTUARY_GROUPS, SANCTUARY.lighting), "SANCTUARY (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
 #endif
 #ifdef USE_ASGARD
-CRGB asgardLeds[ledsIn(ASGARD)];
-const Scene asgard(SCENE_GROUPS(ASGARD), asgardLeds, ASGARD_LIGHTING, ASGARD_START, ASGARD_POWER, 12000);
-static_assert(cycleFitsADay(ASGARD, ASGARD_LIGHTING), "ASGARD (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
+CRGB asgardLeds[ledsIn(ASGARD_GROUPS)];
+const Scene asgard(SCENE_GROUPS(ASGARD_GROUPS), asgardLeds, ASGARD, 12000);
+static_assert(ASGARD.brightnessPercent >= 1 && ASGARD.brightnessPercent <= 100, "ASGARD (Scenes.h): .brightnessPercent goes from 1 to 100 (a missing one counts as 0)");
+static_assert(cycleFitsADay(ASGARD_GROUPS, ASGARD.lighting), "ASGARD (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
 #endif
 #ifdef USE_POSEIDON
-CRGB poseidonLeds[ledsIn(POSEIDON)];
-const Scene poseidon(SCENE_GROUPS(POSEIDON), poseidonLeds, POSEIDON_LIGHTING, POSEIDON_START, POSEIDON_POWER, 20000);
-static_assert(cycleFitsADay(POSEIDON, POSEIDON_LIGHTING), "POSEIDON (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
+CRGB poseidonLeds[ledsIn(POSEIDON_GROUPS)];
+const Scene poseidon(SCENE_GROUPS(POSEIDON_GROUPS), poseidonLeds, POSEIDON, 20000);
+static_assert(POSEIDON.brightnessPercent >= 1 && POSEIDON.brightnessPercent <= 100, "POSEIDON (Scenes.h): .brightnessPercent goes from 1 to 100 (a missing one counts as 0)");
+static_assert(cycleFitsADay(POSEIDON_GROUPS, POSEIDON.lighting), "POSEIDON (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
 #endif
 #ifdef USE_HADES
-CRGB hadesLeds[ledsIn(HADES)];
-const Scene hades(SCENE_GROUPS(HADES), hadesLeds, HADES_LIGHTING, HADES_START, HADES_POWER, 28000);
-static_assert(cycleFitsADay(HADES, HADES_LIGHTING), "HADES (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
+CRGB hadesLeds[ledsIn(HADES_GROUPS)];
+const Scene hades(SCENE_GROUPS(HADES_GROUPS), hadesLeds, HADES, 28000);
+static_assert(HADES.brightnessPercent >= 1 && HADES.brightnessPercent <= 100, "HADES (Scenes.h): .brightnessPercent goes from 1 to 100 (a missing one counts as 0)");
+static_assert(cycleFitsADay(HADES_GROUPS, HADES.lighting), "HADES (Scenes.h): a cycle can be up to 24 hours. With FILL_AND_EMPTY, the highest hour can be up to 12");
 #endif
 
 const Scene *const SCENES[] = {
@@ -475,6 +481,10 @@ const Scene *const SCENES[] = {
   nullptr   // The end of the list
 };
 const int NUM_SCENES = sizeof(SCENES) / sizeof(SCENES[0]) - 1;
+
+// Where each ring's and each scene's colors are sent (set up in setup())
+CLEDController *ringOutputs[MAX_RINGS];
+CLEDController *sceneOutputs[NUM_SCENES > 0 ? NUM_SCENES : 1];
 
 // Each pin can do only one job. With two chains on one pin, only one of
 // them would light, so the sketch doesn't compile if two share a pin.
@@ -624,12 +634,19 @@ int ringLed(int ring, int position) {
 // ---------------------------------------------------------------------
 //  SHOWING THE LEDS
 // ---------------------------------------------------------------------
-// Sends the colors to the LEDs, dimmed if needed to stay within each
-// power supply's limit (PART 3)
+// Sends the colors to the LEDs. The rings and each scene are dimmed as
+// they are sent, in one step: by their own brightness, the night (set
+// with FastLED.setBrightness()), and, if needed, their power supply's
+// limit. Their colors are left as drawn, so fades stay smooth.
 void showLeds() {
-  limitPower(leds[0], NUM_CLOCKS * LED_PER_RING, RING_POWER);
+  uint8_t ringScale = powerScale(leds[0], NUM_CLOCKS * LED_PER_RING, RING_POWER, RING_BRIGHTNESS_PERCENT * 255 / 100);
+  for (int ring = 0; ring < NUM_CLOCKS; ring++) {
+    ringOutputs[ring]->setCorrection(CRGB(ringScale, ringScale, ringScale));
+  }
   for (int i = 0; i < NUM_SCENES; i++) {
-    limitPower(SCENES[i]->leds, SCENES[i]->ledCount, SCENES[i]->power);
+    const Scene &scene = *SCENES[i];
+    uint8_t scale = powerScale(scene.leds, scene.ledCount, scene.power, scene.brightness);
+    sceneOutputs[i]->setCorrection(CRGB(scale, scale, scale));
   }
   FastLED.show();
 }
@@ -757,11 +774,11 @@ uint8_t nightLevel(uint32_t ms) {
   return edge >= NIGHT_FADE_MS ? 255 : edge * 255 / NIGHT_FADE_MS;
 }
 
-// The brightness for a night level (0 = day, 255 = night)
+// How much of their own brightness the LEDs keep, for a night level
+// (0 = day, 255 = night): 255 by day, NIGHT_PERCENT of it at night
 uint8_t nightBrightness(uint8_t level) {
-  uint16_t full = BRIGHTNESS_PERCENT * 255 / 100;
-  uint16_t night = (full * NIGHT_PERCENT + 50) / 100;
-  return full - (uint32_t)(full - night) * level / 255;
+  uint16_t night = (255 * NIGHT_PERCENT + 50) / 100;
+  return 255 - (uint32_t)(255 - night) * level / 255;
 }
 
 // Draws every ring and every scene
@@ -1045,27 +1062,29 @@ void setup() {
 #endif
 
   // One data pin per ring
-  if (NUM_CLOCKS >= 1) FastLED.addLeds<WS2812B, RING1_PIN, COLOR_ORDER>(leds[0], LED_PER_RING);
-  if (NUM_CLOCKS >= 2) FastLED.addLeds<WS2812B, RING2_PIN, COLOR_ORDER>(leds[1], LED_PER_RING);
-  if (NUM_CLOCKS >= 3) FastLED.addLeds<WS2812B, RING3_PIN, COLOR_ORDER>(leds[2], LED_PER_RING);
-  if (NUM_CLOCKS >= 4) FastLED.addLeds<WS2812B, RING4_PIN, COLOR_ORDER>(leds[3], LED_PER_RING);
-  // One data pin per scene
+  if (NUM_CLOCKS >= 1) ringOutputs[0] = &FastLED.addLeds<WS2812B, RING1_PIN, COLOR_ORDER>(leds[0], LED_PER_RING);
+  if (NUM_CLOCKS >= 2) ringOutputs[1] = &FastLED.addLeds<WS2812B, RING2_PIN, COLOR_ORDER>(leds[1], LED_PER_RING);
+  if (NUM_CLOCKS >= 3) ringOutputs[2] = &FastLED.addLeds<WS2812B, RING3_PIN, COLOR_ORDER>(leds[2], LED_PER_RING);
+  if (NUM_CLOCKS >= 4) ringOutputs[3] = &FastLED.addLeds<WS2812B, RING4_PIN, COLOR_ORDER>(leds[3], LED_PER_RING);
+  // One data pin per scene, in the order of SCENES
+  int scene = 0;
 #ifdef USE_DEMO
-  FastLED.addLeds<DEMO_CHIP, DEMO_PIN, DEMO_ORDER>(demoLeds, demo.ledCount);
+  sceneOutputs[scene++] = &FastLED.addLeds<DEMO_CHIP, DEMO_PIN, DEMO_ORDER>(demoLeds, demo.ledCount);
 #endif
 #ifdef USE_SANCTUARY
-  FastLED.addLeds<SANCTUARY_CHIP, SANCTUARY_PIN, SANCTUARY_ORDER>(sanctuaryLeds, sanctuary.ledCount);
+  sceneOutputs[scene++] = &FastLED.addLeds<SANCTUARY_CHIP, SANCTUARY_PIN, SANCTUARY_ORDER>(sanctuaryLeds, sanctuary.ledCount);
 #endif
 #ifdef USE_ASGARD
-  FastLED.addLeds<ASGARD_CHIP, ASGARD_PIN, ASGARD_ORDER>(asgardLeds, asgard.ledCount);
+  sceneOutputs[scene++] = &FastLED.addLeds<ASGARD_CHIP, ASGARD_PIN, ASGARD_ORDER>(asgardLeds, asgard.ledCount);
 #endif
 #ifdef USE_POSEIDON
-  FastLED.addLeds<POSEIDON_CHIP, POSEIDON_PIN, POSEIDON_ORDER>(poseidonLeds, poseidon.ledCount);
+  sceneOutputs[scene++] = &FastLED.addLeds<POSEIDON_CHIP, POSEIDON_PIN, POSEIDON_ORDER>(poseidonLeds, poseidon.ledCount);
 #endif
 #ifdef USE_HADES
-  FastLED.addLeds<HADES_CHIP, HADES_PIN, HADES_ORDER>(hadesLeds, hades.ledCount);
+  sceneOutputs[scene++] = &FastLED.addLeds<HADES_CHIP, HADES_PIN, HADES_ORDER>(hadesLeds, hades.ledCount);
 #endif
-  FastLED.setBrightness(BRIGHTNESS_PERCENT * 255 / 100);
+  (void)scene;                                     // Unused without scenes
+  FastLED.setBrightness(255);                      // Day: each set of LEDs at its own brightness
 #ifdef USE_WIFI
   wifiBegin(clearDisplay, NUM_SCENES > 0, NUM_CLOCKS > 0 || THIS_BOARD == SCENES_BOARD);   // Dark while an upload arrives
 #endif

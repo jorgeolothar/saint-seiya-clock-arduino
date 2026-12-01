@@ -102,8 +102,10 @@ inline void drawScene(const Scene &scene, uint32_t ms, uint32_t speed,
     uint16_t groupSpot = scene.flickerSpot + first * 97;
     for (uint8_t led = 0; led < group.ledCount; led++) {
       uint16_t spot = groupSpot + led * 97;
-      scene.leds[first + led] = colorTest ? firstColor(*group.on, led, group.ledCount)
-                                          : drawGroup(group, on, onForMs, led, spot, groupSpot, steady);
+      CRGB color = colorTest ? firstColor(*group.on, led, group.ledCount)
+                             : drawGroup(group, on, onForMs, led, spot, groupSpot, steady);
+      if (group.brightness < 255) color.nscale8(group.brightness);   // A dimmed() group
+      scene.leds[first + led] = color;
     }
     first += group.ledCount;
   }
