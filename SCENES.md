@@ -99,7 +99,7 @@ This saves writing a new look for each amount, and each look you write takes a l
   dimmed(70, { 10, 1, EXCALIBUR, OFF, 800, pauseThenRepeat(4000) }),    // Capricorn: Shura, 70% of it
 ```
 
-Keep it to a modest cut, like 60 to 90%. A group's dimming changes its colors before they're sent, so a deeply dimmed group has fewer steps to fade through. To dim a whole scene, lower its `brightnessPercent` instead: see [the settings of each scene](#️-the-settings-of-each-scene).
+Keep it to a modest cut, like 60 to 90%, to even out neighbors. Brightness is a share of the light, and eyes see it on a curve: 70% looks only a little dimmer, and it takes about 30% or less to look clearly dimmer (the demo's dimmed FIRE uses 10%). A group's dimming changes its colors before they're sent, so a deeply dimmed group has fewer steps to fade through. To dim a whole scene, lower its `brightnessPercent` instead: see [the settings of each scene](#️-the-settings-of-each-scene).
 
 </details>
 
@@ -130,7 +130,7 @@ constexpr SceneSettings SANCTUARY = {
 | `.lighting` | `SPOTLIGHT` lights only the current hour's groups. `FILL` keeps each group on from its hour until the end of the cycle. `FILL_AND_EMPTY` works like the hours ring: see below |
 | `.start` | When hour 1 starts, as `clockTime(hour, minute, 0)` |
 | `.power` | The scene's power limit: `{ most milliamps, milliamps per color }`. See [Power limit](#-power-limit) |
-| `.brightnessPercent` | The scene's brightness, 1 to 100. Every color in the scene is dimmed by it, and by `NIGHT_PERCENT` at night. The rings have their own, `RING_BRIGHTNESS_PERCENT` in PART 3 of `FlameClock.ino` |
+| `.brightnessPercent` | The scene's brightness, 1 to 100. Every color in the scene is dimmed by it, and by `NIGHT_PERCENT` at night. It's a share of the light: 50% looks about three quarters as bright, and 10% about a third. The rings have their own, `RING_BRIGHTNESS_PERCENT` in PART 3 of `FlameClock.ino` |
 
 The scene's groups follow, in `SANCTUARY_GROUPS`. A missing or zero `brightnessPercent` stops the upload with a message, rather than leaving the scene dark.
 

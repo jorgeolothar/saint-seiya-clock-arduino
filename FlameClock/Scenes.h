@@ -56,7 +56,8 @@
 //
 //    70 = 70% of the scene's brightness. Keep it to a modest cut: to dim
 //    the whole scene, lower its brightnessPercent instead, which keeps
-//    fades smoother.
+//    fades smoother. 70% of the light looks only a little dimmer; for a
+//    group that looks clearly dimmer, try 30% or less.
 //
 //  THE SETTINGS OF EACH SCENE
 //
@@ -88,7 +89,10 @@
 //                           milliamps per color }, as for RING_POWER in
 //                           PART 3 of FlameClock.ino
 //    .brightnessPercent ... the scene's brightness, 1 to 100. Every color
-//                           is dimmed by it, and by NIGHT_PERCENT at night
+//                           is dimmed by it, and by NIGHT_PERCENT at night.
+//                           It's a share of the light: 50% looks about
+//                           three quarters as bright, and 10% about a
+//                           third, because eyes see brightness on a curve
 //
 //  The cycle should fit a day evenly (8 or 12 hours, for example), or
 //  it starts again at .start every day.

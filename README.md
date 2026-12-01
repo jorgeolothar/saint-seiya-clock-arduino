@@ -246,6 +246,8 @@ const PowerLimit RING_POWER = { 400, 20 };    // most milliamps, milliamps per c
 
 The brightness, the night and the power limit dim the LEDs in one step, as the colors are sent, so fades stay smooth even when dim.
 
+**Brightness is a share of the light.** 50% gives half the light, which looks about three quarters as bright, because eyes see brightness on a curve. To make something look clearly dimmer, go lower than you'd think: 10% looks about a third as bright.
+
 ## 🌙 Night
 
 The LEDs can **dim at night**. In **PART 1** of `FlameClock.ino`:

@@ -243,7 +243,10 @@ const uint32_t ACCELERATED_SPEED = 60;
 
 // Brightness of the rings, in %: 1 to 100 = full. Every color is dimmed
 // by it, so a dim color dims even more. Each scene has its own, in
-// Scenes.h.
+// Scenes.h. Brightness is a share of the light: 50% gives half the
+// light, which looks about three quarters as bright, because eyes see
+// brightness on a curve. To look clearly dimmer, go lower than you'd
+// think: 10% looks about a third as bright.
 const uint8_t RING_BRIGHTNESS_PERCENT = 25;
 static_assert(RING_BRIGHTNESS_PERCENT >= 1 && RING_BRIGHTNESS_PERCENT <= 100,
               "RING_BRIGHTNESS_PERCENT goes from 1 to 100");
