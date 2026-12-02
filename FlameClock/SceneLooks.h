@@ -108,10 +108,9 @@ const Look SEA                    = { GRADIENT, SEA_COLORS, 0, FIXED_COLORS };
 const ColorStop MU_HAMMER_COLORS[]          = { { SNAP, SPARK_WHITE }, { EARLY_FADE, PALE_GOLD } };
 const Look MU_HAMMER                        = { PULSES, MU_HAMMER_COLORS, 3, FIXED_COLORS };
 
-// Aries. The cloths coming back to life: a gold glow sweeping over dull
-// bronze, from Mu's side outward. Give it a few LEDs in a row.
-const ColorStop CLOTH_REVIVAL_COLORS[]      = { { SMOOTH_FADE, GOLD }, { SMOOTH_FADE, DIM_ORANGE }, { HOLD, DIM_ORANGE }, { HOLD, DIM_ORANGE } };
-const Look CLOTH_REVIVAL                    = { FLOW, CLOTH_REVIVAL_COLORS, 100, FIXED_COLORS };
+// Aries. The workbench's light: one amber, flickering without a rhythm.
+const ColorStop WORK_LIGHT_COLORS[]         = { { SMOOTH_FADE, AMBER } };
+const Look WORK_LIGHT                       = { FLAME, WORK_LIGHT_COLORS, 50, FIXED_COLORS };
 
 // Taurus. Aldebaran's Great Horn: a gold-white blast, cooling through
 // amber to a dim orange, crackling a little.

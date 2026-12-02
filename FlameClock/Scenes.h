@@ -215,9 +215,9 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 2,                    1,    PEGASUS_METEORS,    OFF,      1500,     pauseThenRepeat(3500) },         // Right: Seiya
 
   // Aries: Mu using his forge for Bronze Saint cloth revival
-  { 1,                    3,    FIRE,               OFF,      2000,     REPEAT },                        // Left: the furnace
-  { 1,                    4,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Center: Mu at work
-  { 1,                    5,    CLOTH_REVIVAL,      OFF,      5000,     REPEAT },                        // Right: the cloths coming back to life
+  { 1,                    4,    FIRE,               OFF,      2000,     REPEAT },                        // Left: the furnace
+  { 1,                    4,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Center: Mu repairing Seiya's breastplate
+  dimmed(30, { 1,         4,    WORK_LIGHT,         OFF,      2000,     REPEAT }),                       // Right: the workbench, a dim work light
 };
 
 // ---------------------------------------------------------------------

@@ -235,8 +235,9 @@ static void checkScenes() {
         "the Sanctuary: 24 groups, 34 LEDs, 24 hours (FILL_AND_EMPTY)");
   check(pisces.hour == 12 && pisces.ledCount == 1 && pisces.on == SANCTUARY_GROUPS[0].on && pisces.cycleMs == 6000,
         "its groups read back out of program space as written, from Pisces");
-  check(aries.hour == 1 && aries.ledCount == 5 && aries.on == &CLOTH_REVIVAL && aries.cycleMs == 5000,
-        "down to the last one, Aries' cloths");
+  check(aries.hour == 1 && aries.ledCount == 4 && aries.on == &WORK_LIGHT && aries.cycleMs == 2000 && aries.amount == LOOK_AMOUNT &&
+        aries.brightness == 76,
+        "down to the last one, Aries' workbench");
 }
 
 static void checkHeartbeat() {
