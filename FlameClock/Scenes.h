@@ -220,8 +220,10 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 3,                    1,    NEBULA_STREAM,      OFF,      6000,     REPEAT },                        // Right: Shun
 
   // Taurus: Aldebaran's Great Horn against Seiya
-  { 2,                    1,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Left: Aldebaran
-  { 2,                    1,    PEGASUS_METEORS,    OFF,      1500,     pauseThenRepeat(3500) },         // Right: Seiya
+  { 2,                    4,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Left: Aldebaran's Great Horn
+  delayed(250, { 2,       2,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) }),        // Center left: the Great Horn reaching the middle
+  dimmed(40, delayed(2250, { 2, 2, PEGASUS_METEORS, OFF,      1500,     pauseThenRepeat(5000) })),       // Center right: the meteors reaching the middle
+  dimmed(40, delayed(2000, { 2, 4, PEGASUS_METEORS, OFF,      1500,     pauseThenRepeat(5000) })),       // Right: Seiya's meteors, answering
 
   // Aries: Mu using his forge for Bronze Saint cloth revival
   { 1,                    4,    FIRE,               OFF,      2000,     REPEAT },                        // Left: the furnace
