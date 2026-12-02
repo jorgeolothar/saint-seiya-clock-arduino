@@ -101,6 +101,15 @@ This saves writing a new look for each amount, and each look you write takes a l
 
 Keep it to a modest cut, like 60 to 90%, to even out neighbors. Brightness is a share of the light, and eyes see it on a curve: 70% looks only a little dimmer, and it takes about 30% or less to look clearly dimmer (the demo's dimmed FIRE uses 10%). A group's dimming changes its colors before they're sent, so a deeply dimmed group has fewer steps to fade through. To dim a whole scene, lower its `brightnessPercent` instead: see [the settings of each scene](#️-the-settings-of-each-scene).
 
+**Taking turns.** Groups that turn on together start their cycles together. To make one answer the others, start it later with `delayed()`, in thousandths of a second:
+
+```cpp
+  { 2, 4, GREAT_HORN, OFF, 2500, pauseThenRepeat(4000) },                      // Taurus: Aldebaran fires
+  delayed(2000, { 2, 4, PEGASUS_METEORS, OFF, 1500, pauseThenRepeat(5000) }),  // Taurus: Seiya answers, 2 s later
+```
+
+Until its delay is over, a delayed group shows its off look. Give the groups that take turns the same cycle ms plus pause (6.5 s here), so they stay in step. A group can be both delayed and dimmed: `dimmed(70, delayed(2000, { ... }))`.
+
 </details>
 
 ## ⚙️ The settings of each scene

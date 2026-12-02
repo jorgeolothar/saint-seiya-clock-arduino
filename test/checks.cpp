@@ -197,6 +197,19 @@ static void checkScenes() {
   check(drawGroup(TEST_GROUPS[1], true, 5000, 0, 0, 0, true) == B, "ONCE_HOLD: stays on the last color");
   check(drawGroup(TEST_GROUPS[2], true, 5000, 0, 0, 0, true) == K, "ONCE_OFF: turns to the off look");
 
+  const Group lateHold = delayed(500, TEST_GROUPS[1]), lateRepeat = delayed(300, TEST_GROUPS[0]);
+  check(lateHold.delayMs == 500 && TEST_GROUPS[1].delayMs == 0, "delayed(500): starts 500 ms late; other groups don't wait");
+  check(drawGroup(lateHold, true, 400, 0, 0, 0, true) == G, "until then, it shows its off look");
+  bool shifted = true;
+  for (uint32_t ms = 0; ms <= 3000; ms += 50) {
+    shifted = shifted && drawGroup(lateHold, true, ms + 500, 0, 0, 0, true) == drawGroup(TEST_GROUPS[1], true, ms, 0, 0, 0, true)
+                      && drawGroup(lateRepeat, true, ms + 300, 0, 0, 0, true) == drawGroup(TEST_GROUPS[0], true, ms, 0, 0, 0, true);
+  }
+  check(shifted, "then it plays as it would have, that much later, cycle after cycle");
+  const Group both = dimmed(50, delayed(500, TEST_GROUPS[0])), other = delayed(500, dimmed(50, TEST_GROUPS[0]));
+  check(both.delayMs == 500 && both.brightness == 127 && other.delayMs == 500 && other.brightness == 127,
+        "dimmed() and delayed() together, in either order, keep both");
+
   drawScene(spotlight, clockTime(1, 0, 30), 60, true, false, false);
   check(spotlight.leds[0] == R, "sped up 60 times: 30 clock seconds play as half a real second");
   drawScene(spotlight, clockTime(5, 0, 0), 1, true, true, false);

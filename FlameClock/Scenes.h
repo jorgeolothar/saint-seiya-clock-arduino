@@ -59,6 +59,15 @@
 //    fades smoother. 70% of the light looks only a little dimmer; for a
 //    group that looks clearly dimmer, try 30% or less.
 //
+//    Groups that turn on together start their cycles together. To make
+//    one answer the others, start it later, in thousandths of a second:
+//
+//    delayed(2000, { hour, LEDs, on look, off look, cycle ms, repeat }),
+//
+//    Until then it shows its off look. Give the groups that take turns
+//    the same cycle ms + pause, so they stay in step. A group can be
+//    both: dimmed(70, delayed(2000, { ... })).
+//
 //  THE SETTINGS OF EACH SCENE
 //
 //    USE_... ....... remove the two slashes to switch the scene on
