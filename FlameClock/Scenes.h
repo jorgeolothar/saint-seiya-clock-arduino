@@ -161,37 +161,63 @@ constexpr SceneSettings SANCTUARY = {
 
 constexpr Group SANCTUARY_GROUPS[] = {
 //  hour                  LEDs  on look             off look  cycle ms  repeat                   amount
-//{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Athena's temple
-  { 12,                   1,    ROYAL_DEMON_ROSE,   OFF,      6000,     REPEAT },                        // Pisces: Aphrodite
-  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Pisces: Shun's cloud
-//{ 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Pisces: a 2nd LED in the cloud
-//{ 11,                   1,    CAMUS_COLD,         OFF,      8000,     REPEAT },                        // Aquarius: over Camus
-  { 11,                   2,    AURORA_CLASH,       OFF,      4000,     REPEAT },                        // Aquarius: the clash, center
-//{ 11,                   1,    FREEZE_RAY,         OFF,      4000,     pauseThenRepeat(4000) },         // Aquarius: over Hyoga
-  { 10,                   1,    DRAGON_COSMOS,      OFF,      2000,     REPEAT },                        // Capricorn: Shiryu
-  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(4000) },         // Capricorn: Shura
-//{ 10,                   1,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Capricorn: under the dragon, on the roof
-  { 9,                    1,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Sagittarius: Aiolos's wing
-  { 9,                    1,    CANDLE,             OFF,      2000,     REPEAT },                        // Sagittarius: the message
-//{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Sagittarius: Aiolos saving baby Athena, on the roof
-  { 8,                    1,    STORM_SKY,          OFF,      0,        REPEAT,                  100 },  // Scorpio: Hyoga's Diamond Dust
-  { 8,                    1,    ANTARES,            OFF,      4000,     pauseThenRepeat(5000) },         // Scorpio: Milo
-  { 7,                    1,    LIBRA_SWORD,        OFF,      4000,     REPEAT },                        // Libra: Shiryu
-  { 7,                    1,    COOL,               OFF,      2000,     REPEAT,                  10 },   // Libra: the Freezing Coffin
-  { 6,                    1,    PHOENIX_FLAMES,     OFF,      4000,     pauseThenRepeat(4000) },         // Virgo: Ikki and the phoenix
-  { 6,                    1,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Virgo: Shaka
-  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Leo: Aioria
-  { 5,                    1,    CASSIOS_FADING,     OFF,      10000,    pauseThenRepeat(3000) },         // Leo: Cassios and Shaina
-  { 4,                    1,    WILL_O_WISP,        OFF,      0,        REPEAT },                        // Cancer: behind, left
-//{ 4,                    1,    GHOST_FLAME,        OFF,      2000,     REPEAT },                        // Cancer: inside the green flame
-  { 4,                    1,    FAINT_HEART,        OFF,      1500,     REPEAT },                        // Cancer: behind, right
-  { 3,                    1,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Gemini: Gemini
-//{ 3,                    1,    GALAXIAN_FLASH,     OFF,      4000,     pauseThenRepeat(6000) },         // Gemini: front, aimed at the mirrors
-  { 3,                    1,    NEBULA_STREAM,      OFF,      6000,     REPEAT },                        // Gemini: Shun
-  { 2,                    1,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Taurus: Aldebaran
-  { 2,                    1,    PEGASUS_METEORS,    OFF,      1500,     pauseThenRepeat(3500) },         // Taurus: Seiya
-  { 1,                    1,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Aries: Mu, front
-  { 1,                    1,    FIRE,               OFF,      2000,     REPEAT },                        // Aries: the forge, back
+  // Athena's temple: for later, no diorama yet
+//{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // The whole temple
+
+  // Pisces: Aphrodite's roses against Shun's gathering Nebula Storm
+  { 12,                   1,    ROYAL_DEMON_ROSE,   OFF,      6000,     REPEAT },                        // Left: Aphrodite
+  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: the cloud over Shun
+//{ 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: a 2nd LED in the cloud
+
+  // Aquarius: Camus's and Hyoga's Aurora Executions colliding
+//{ 11,                   1,    CAMUS_COLD,         OFF,      8000,     REPEAT },                        // Left: over Camus
+  { 11,                   2,    AURORA_CLASH,       OFF,      4000,     REPEAT },                        // Center: the clash, in the chamber
+//{ 11,                   1,    FREEZE_RAY,         OFF,      4000,     pauseThenRepeat(4000) },         // Right: over Hyoga
+
+  // Capricorn: Shiryu fighting back against Shura's Excalibur
+  { 10,                   1,    DRAGON_COSMOS,      OFF,      2000,     REPEAT },                        // Left: Shiryu
+  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(4000) },         // Right: Shura
+//{ 10,                   1,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
+
+  // Sagittarius: Aiolos's arrow, and the message he left
+  { 9,                    1,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Left: Aiolos's wing
+  { 9,                    1,    CANDLE,             OFF,      2000,     REPEAT },                        // Right: the message
+//{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Roof: Aiolos saving baby Athena
+
+  // Scorpio: Hyoga's Diamond Dust against Milo's Scarlet Needle
+  { 8,                    1,    STORM_SKY,          OFF,      0,        REPEAT,                  100 },  // Left: Hyoga's Diamond Dust
+  { 8,                    1,    ANTARES,            OFF,      4000,     pauseThenRepeat(5000) },         // Right: Milo
+
+  // Libra: Shiryu cutting Hyoga out of the Freezing Coffin
+  { 7,                    1,    LIBRA_SWORD,        OFF,      4000,     REPEAT },                        // Left: Shiryu
+  { 7,                    1,    COOL,               OFF,      2000,     REPEAT,                  10 },   // Right: the Freezing Coffin
+
+  // Virgo: Ikki's Phoenix flames against Shaka's meditation
+  { 6,                    1,    PHOENIX_FLAMES,     OFF,      4000,     pauseThenRepeat(4000) },         // Left: Ikki and the phoenix
+  { 6,                    1,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Right: Shaka
+
+  // Leo: Aioria's Lightning Plasma striking Cassios, with Shaina
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Left: Aioria
+  { 5,                    1,    CASSIOS_FADING,     OFF,      10000,    pauseThenRepeat(3000) },         // Right: Cassios and Shaina
+
+  // Cancer: Deathmask pushing Shiryu into the realm of the dead
+  { 4,                    1,    WILL_O_WISP,        OFF,      0,        REPEAT },                        // Back left
+//{ 4,                    1,    GHOST_FLAME,        OFF,      2000,     REPEAT },                        // Center: inside the green flame
+  { 4,                    1,    FAINT_HEART,        OFF,      1500,     REPEAT },                        // Back right
+
+  // Gemini: the Galaxian Explosion against Shun
+  { 3,                    1,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Left: Gemini
+//{ 3,                    1,    GALAXIAN_FLASH,     OFF,      4000,     pauseThenRepeat(6000) },         // Front: aimed at the mirrors
+  { 3,                    1,    NEBULA_STREAM,      OFF,      6000,     REPEAT },                        // Right: Shun
+
+  // Taurus: Aldebaran's Great Horn against Seiya
+  { 2,                    1,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Left: Aldebaran
+  { 2,                    1,    PEGASUS_METEORS,    OFF,      1500,     pauseThenRepeat(3500) },         // Right: Seiya
+
+  // Aries: Mu using his forge for Bronze Saint cloth revival
+  { 1,                    3,    FIRE,               OFF,      2000,     REPEAT },                        // Left: the furnace
+  { 1,                    4,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Center: Mu at work
+  { 1,                    5,    CLOTH_REVIVAL,      OFF,      5000,     REPEAT },                        // Right: the cloths coming back to life
 };
 
 // ---------------------------------------------------------------------
