@@ -60,6 +60,7 @@ const CRGB ICE_VIOLET   = CRGB(120, 100, 255);
 const CRGB LILAC        = CRGB(180, 120, 255);
 const CRGB DIM_LILAC    = CRGB(40, 20, 60);
 const CRGB STEEL        = CRGB(20, 30, 45);    // a dim blue-gray
+const CRGB SPACE_BLUE   = CRGB(0, 12, 70);     // a deep night-sky blue
 
 // The 8 hues of FastLED's rainbow, for a rainbow written color by color.
 // The mixed ones are dimmed, so on LEDs every hue looks as bright as

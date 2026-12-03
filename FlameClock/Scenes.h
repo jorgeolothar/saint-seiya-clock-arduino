@@ -221,9 +221,9 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 4,                    1,    FAINT_HEART,        OFF,      1500,     REPEAT },                        // Back right
 
   // Gemini: the Galaxian Explosion against Shun
-  { 3,                    1,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Left: Gemini
-//{ 3,                    1,    GALAXIAN_FLASH,     OFF,      4000,     pauseThenRepeat(6000) },         // Front: aimed at the mirrors
-  { 3,                    1,    NEBULA_STREAM,      OFF,      6000,     REPEAT },                        // Right: Shun
+  { 3,                    2,    GALAXIAN_BACKDROP,  OFF,      4000,     pauseThenRepeat(6000) },         // Left column: the cosmos behind
+  { 3,                    4,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Center left: Gemini
+  reversed({ 3,           6,    NEBULA_STREAM,      OFF,      2500,     REPEAT }),                       // Right: Shun's Nebula Stream, from the column behind him toward Gemini
 
   // Taurus: Aldebaran's Great Horn against Seiya
   { 2,                    4,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Left: Aldebaran's Great Horn

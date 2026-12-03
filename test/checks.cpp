@@ -256,8 +256,8 @@ static void checkScenes() {
   const Scene &sanctuaryScene = *SCENES[1];
   const Group pisces = sanctuaryScene.groups[0].get();
   const Group aries = sanctuaryScene.groups[sanctuaryScene.groupCount - 1].get();
-  check(sanctuaryScene.groupCount == 26 && sanctuaryScene.ledCount == 44 && sanctuaryScene.hours == 24,
-        "the Sanctuary: 26 groups, 44 LEDs, 24 hours (FILL_AND_EMPTY)");
+  check(sanctuaryScene.groupCount == 27 && sanctuaryScene.ledCount == 54 && sanctuaryScene.hours == 24,
+        "the Sanctuary: 27 groups, 54 LEDs, 24 hours (FILL_AND_EMPTY)");
   check(pisces.hour == 12 && pisces.ledCount == 1 && pisces.on == SANCTUARY_GROUPS[0].on && pisces.cycleMs == 6000,
         "its groups read back out of program space as written, from Pisces");
   check(aries.hour == 1 && aries.ledCount == 4 && aries.on == &WORK_LIGHT && aries.cycleMs == 2000 && aries.amount == LOOK_AMOUNT &&
@@ -892,13 +892,13 @@ static void checkLights() {
         "without scenes: on and off, as before");
 
   const Scene &sanctuary = *SCENES[1];
-  const CRGB *temples = sanctuary.leds;                   // Pisces 0-1 ... Scorpio 8-9, Libra 10-11 ... Taurus 20-31, Aries 32-43
+  const CRGB *temples = sanctuary.leds;                   // Pisces 0-1 ... Scorpio 8-9, Libra 10-11 ... Gemini 18-29, Taurus 30-41, Aries 42-53
   fakeMillis = 5000000;
   loop();
   check(lights == START_LIGHTS && lights == LIGHTS_NORMAL, "it starts on START_LIGHTS: Normal");
   setTime(clockTime(0, 30, 0));                           // Aries' hour
   updateDisplay();
-  check(lit(temples, 32, 12) && dark(temples, 0, 32), "Normal: Aries lit, the other temples not yet");
+  check(lit(temples, 42, 12) && dark(temples, 0, 42), "Normal: Aries lit, the other temples not yet");
 
   pressButton();
   check(lights == LIGHTS_TOUR, "a short press: the tour");
@@ -911,7 +911,7 @@ static void checkLights() {
   setTime(clockTime(15, 30, 0));
   updateDisplay();
   uint32_t at = sceneTime(sanctuary, 0, speed);
-  check(at / HOUR_MS == 6 && lit(temples, 10, 2) && lit(temples, 32, 12) && dark(temples, 0, 10),
+  check(at / HOUR_MS == 6 && lit(temples, 10, 2) && lit(temples, 42, 12) && dark(temples, 0, 10),
         "32.5 s in: Libra lit, Aries still lit, Scorpio and on not yet");
   check(sceneTime(*SCENES[2], 0, speed) / HOUR_MS == 6 && speed == 720, "an 8 hour scene: the same clock");
   int pass, position;

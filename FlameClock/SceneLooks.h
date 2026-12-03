@@ -122,20 +122,22 @@ const Look GREAT_HORN                       = { EXPLOSION, GREAT_HORN_COLORS, 30
 const ColorStop PEGASUS_METEORS_COLORS[]    = { { SNAP, ICE_WHITE }, { EARLY_FADE, SEA_BLUE } };
 const Look PEGASUS_METEORS                  = { PULSES, PEGASUS_METEORS_COLORS, 8, FIXED_COLORS };
 
-// Gemini. The Galaxian Explosion: dark red charging through violet,
-// bursting in starlight white.
-const ColorStop GALAXIAN_EXPLOSION_COLORS[] = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, VIOLET }, { LATE_FADE, SPARK_WHITE } };
+// Gemini. The Galaxian Explosion: deep space blue charging through blue
+// and ice violet, bursting in starlight white.
+const ColorStop GALAXIAN_EXPLOSION_COLORS[] = { { SMOOTH_FADE, SPACE_BLUE }, { STEADY_FADE, SEA_BLUE }, { STEADY_FADE, ICE_VIOLET }, { LATE_FADE, ICE_WHITE } };
 const Look GALAXIAN_EXPLOSION               = { BUILDUP, GALAXIAN_EXPLOSION_COLORS, 60, FIXED_COLORS };
 
-// Gemini. For an LED aimed at the mirrors: dark until the burst, so
-// the mirrors flash with the Galaxian Explosion. Give it the same
-// cycle ms and repeat as GALAXIAN_EXPLOSION, and it fires with it.
-const ColorStop GALAXIAN_FLASH_COLORS[]     = { { SMOOTH_FADE, BLACK }, { STEADY_FADE, DEEP_PURPLE }, { LATE_FADE, SPARK_WHITE } };
-const Look GALAXIAN_FLASH                   = { BUILDUP, GALAXIAN_FLASH_COLORS, 60, FIXED_COLORS };
+// Gemini. The cosmos behind the fight, for the columns: a deep space
+// blue that swells with Gemini's charge and flares ice violet at the
+// burst. Give it the same cycle ms and repeat as GALAXIAN_EXPLOSION, and
+// it follows.
+const ColorStop GALAXIAN_BACKDROP_COLORS[]  = { { SMOOTH_FADE, SPACE_BLUE }, { STEADY_FADE, SEA_BLUE }, { LATE_FADE, ICE_VIOLET } };
+const Look GALAXIAN_BACKDROP                = { BUILDUP, GALAXIAN_BACKDROP_COLORS, 20, FIXED_COLORS };
 
-// Gemini. Shun's Nebula Stream: soft pink drifting to magenta and back.
-const ColorStop NEBULA_STREAM_COLORS[]      = { { SMOOTH_FADE, SOFT_PINK }, { SMOOTH_FADE, NEON_PINK } };
-const Look NEBULA_STREAM                    = { GRADIENT, NEBULA_STREAM_COLORS, 0, FIXED_COLORS };
+// Gemini. Shun's Nebula Stream: bright pink currents running through a
+// dark magenta.
+const ColorStop NEBULA_STREAM_COLORS[]      = { { SMOOTH_FADE, SOFT_PINK }, { SMOOTH_FADE, DIM_PINK }, { HOLD, DIM_PINK }, { HOLD, DIM_PINK } };
+const Look NEBULA_STREAM                    = { FLOW, NEBULA_STREAM_COLORS, 100, FIXED_COLORS };
 
 // Cancer. Will-o'-wisps: a ghost green that stutters and goes out, like
 // souls fading into Yomotsu Hirasaka.
