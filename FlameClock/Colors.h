@@ -55,6 +55,7 @@ const CRGB GENMA_VIOLET = CRGB(50, 0, 40);     // a dim red-violet
 const CRGB GHOST_GREEN  = CRGB(60, 255, 140);
 const CRGB EMERALD      = CRGB(0, 200, 60);
 const CRGB DARK_EMERALD = CRGB(0, 50, 15);
+const CRGB FAINT_EMERALD = CRGB(0, 12, 4);    // a barely lit emerald
 const CRGB AURORA_GREEN = CRGB(0, 255, 80);
 const CRGB TEAL         = CRGB(0, 160, 140);
 const CRGB ICE_VIOLET   = CRGB(120, 100, 255);

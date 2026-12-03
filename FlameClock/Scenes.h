@@ -190,9 +190,16 @@ constexpr Group SANCTUARY_GROUPS[] = {
 //{ 11,                   1,    FREEZE_RAY,         OFF,      4000,     pauseThenRepeat(4000) },         // Right: over Hyoga
 
   // Capricorn: Shiryu fighting back against Shura's Excalibur
-  { 10,                   1,    DRAGON_COSMOS,      OFF,      2000,     REPEAT },                        // Left: Shiryu
-  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(4000) },         // Right: Shura
-//{ 10,                   1,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
+  delayed(1500, { 10,     5,    DRAGON_COSMOS,      OFF,      2500,     pauseThenRepeat(3500) }),        // Left: Shiryu, his cosmos rising to answer
+  dimmed(30, { 10,        2,    ATHENA_STATUE,      OFF,      0,        REPEAT }),                       // Center, at the back: the statue of Athena
+  // Shura's Excalibur sweeps from his side toward the middle: each LED starts a little
+  // later, from the right end. Keep cycle + pause at 6 s, like Shiryu's.
+  delayed(240, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(180, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(120, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(60, { 10,       1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) },         // Right: Shura
+//{ 10,                   4,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
 
   // Sagittarius: Aiolos's arrow, and the message he left
   { 9,                    6,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Left: Aiolos's cloth and its wings

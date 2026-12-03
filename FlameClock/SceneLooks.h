@@ -238,9 +238,15 @@ const Look DRAGON_COSMOS                    = { FLAME, DRAGON_COSMOS_COLORS, 70,
 const ColorStop EXCALIBUR_COLORS[]          = { { SNAP, ICE_WHITE }, { EARLY_FADE, STEEL } };
 const Look EXCALIBUR                        = { EXPLOSION, EXCALIBUR_COLORS, 0, FIXED_COLORS };
 
-// Capricorn. For an LED under the dragon: the Last Dragon, emerald
-// charging up and bursting white as it rises into heaven.
-const ColorStop LAST_DRAGON_COLORS[]        = { { SMOOTH_FADE, DARK_EMERALD }, { STEADY_FADE, EMERALD }, { LATE_FADE, SPARK_WHITE } };
+// Capricorn. The statue of Athena, standing between them, untouched: a
+// steady pale gold.
+const ColorStop ATHENA_STATUE_COLORS[]      = { { SNAP, PALE_GOLD } };
+const Look ATHENA_STATUE                    = { GRADIENT, ATHENA_STATUE_COLORS, 0, FIXED_COLORS };
+
+// Capricorn. For LEDs under the dragon: the Last Dragon, emerald
+// charging up and bursting white as it rises into heaven, then fading
+// almost to dark: Shiryu's sacrifice.
+const ColorStop LAST_DRAGON_COLORS[]        = { { SMOOTH_FADE, FAINT_EMERALD }, { STEADY_FADE, EMERALD }, { LATE_FADE, SPARK_WHITE } };
 const Look LAST_DRAGON                      = { BUILDUP, LAST_DRAGON_COLORS, 60, FIXED_COLORS };
 
 // Aquarius. The clashing Aurora Executions: aurora colors chasing each
