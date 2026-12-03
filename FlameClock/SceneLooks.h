@@ -258,6 +258,22 @@ const Look AURORA_CLASH                     = { FLOW, AURORA_CLASH_COLORS, 50, F
 const ColorStop CAMUS_COLD_COLORS[]         = { { SMOOTH_FADE, ICE_VIOLET }, { SMOOTH_FADE, ICE_BLUE } };
 const Look CAMUS_COLD                       = { GRADIENT, CAMUS_COLD_COLORS, 0, FIXED_COLORS };
 
+// Aquarius. Camus's Aurora Execution, the master's: ice white and ice
+// violet, flickering hard.
+const ColorStop CAMUS_EXECUTION_COLORS[]    = { { SMOOTH_FADE, ICE_WHITE }, { SMOOTH_FADE, ICE_VIOLET } };
+const Look CAMUS_EXECUTION                  = { FLAME, CAMUS_EXECUTION_COLORS, 80, FIXED_COLORS };
+
+// Aquarius. Hyoga's Aurora Execution, the pupil's: ice blue and a deeper
+// sea blue, flickering hard.
+const ColorStop HYOGA_EXECUTION_COLORS[]    = { { SMOOTH_FADE, ICE_BLUE }, { SMOOTH_FADE, SEA_BLUE } };
+const Look HYOGA_EXECUTION                  = { FLAME, HYOGA_EXECUTION_COLORS, 80, FIXED_COLORS };
+
+// Aquarius. Where the two Aurora Executions collide: ice-white flashes,
+// over and over, on a cold blue. Give each LED its own group, so they
+// flash at random, in chaos.
+const ColorStop AURORAS_COLLIDING_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, SEA_BLUE } };
+const Look AURORAS_COLLIDING                = { LIGHTNING, AURORAS_COLLIDING_COLORS, 90, FIXED_COLORS };
+
 // Pisces. Aphrodite's Royal Demon Rose: rose red swelling to soft pink.
 const ColorStop ROYAL_DEMON_ROSE_COLORS[]   = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, SOFT_PINK } };
 const Look ROYAL_DEMON_ROSE                 = { GRADIENT, ROYAL_DEMON_ROSE_COLORS, 0, FIXED_COLORS };

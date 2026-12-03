@@ -185,9 +185,12 @@ constexpr Group SANCTUARY_GROUPS[] = {
 //{ 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: a 2nd LED in the cloud
 
   // Aquarius: Camus's and Hyoga's Aurora Executions colliding
-//{ 11,                   1,    CAMUS_COLD,         OFF,      8000,     REPEAT },                        // Left: over Camus
-  { 11,                   2,    AURORA_CLASH,       OFF,      4000,     REPEAT },                        // Center: the clash, in the chamber
-//{ 11,                   1,    FREEZE_RAY,         OFF,      4000,     pauseThenRepeat(4000) },         // Right: over Hyoga
+  { 11,                   4,    CAMUS_EXECUTION,    OFF,      1500,     REPEAT },                        // Left: Camus's Aurora Execution
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   4,    HYOGA_EXECUTION,    OFF,      1500,     REPEAT },                        // Right: Hyoga's Aurora Execution
 
   // Capricorn: Shiryu fighting back against Shura's Excalibur
   delayed(1500, { 10,     5,    DRAGON_COSMOS,      OFF,      2500,     pauseThenRepeat(3500) }),        // Left: Shiryu, his cosmos rising to answer
