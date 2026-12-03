@@ -208,8 +208,15 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 7,                    1,    COOL,               OFF,      2000,     REPEAT,                  10 },   // Right: the Freezing Coffin
 
   // Virgo: Ikki's Phoenix flames against Shaka's meditation
-  { 6,                    1,    PHOENIX_FLAMES,     OFF,      4000,     pauseThenRepeat(4000) },         // Left: Ikki and the phoenix
-  { 6,                    1,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Right: Shaka
+  dimmed(40, { 6,         2,    SHAKA_SERENITY,     OFF,      8000,     REPEAT }),                       // Left: a Buddha statue
+  // Ikki's fire reaches toward Shaka: each LED starts later and burns shorter than the
+  // one before, so the fire is pushed back, the farthest first. Keep cycle + pause at 4 s.
+  { 6,                    1,    PHOENIX_PUSH,       OFF,      2000,     pauseThenRepeat(2000) },         // Center left: the phoenix
+  delayed(250, { 6,       1,    PHOENIX_PUSH,       OFF,      1500,     pauseThenRepeat(2500) }),        // Center left: the phoenix
+  delayed(500, { 6,       1,    PHOENIX_PUSH,       OFF,      1000,     pauseThenRepeat(3000) }),        // Center left: Ikki
+  delayed(750, { 6,       1,    PHOENIX_PUSH,       OFF,      500,      pauseThenRepeat(3500) }),        // Center left: Ikki
+  { 6,                    4,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Center right: Shaka, meditating
+  dimmed(40, { 6,         2,    SHAKA_SERENITY,     OFF,      8000,     REPEAT }),                       // Right: a Buddha statue
 
   // Leo: Aioria's Lightning Plasma striking Cassios, with Shaina
   { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Far left: Aioria's lightning, beyond the temple (one LED per group,

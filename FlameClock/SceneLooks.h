@@ -184,6 +184,13 @@ const Look GENMA_HEART                      = { HEARTBEAT, GENMA_HEART_COLORS, 4
 const ColorStop PHOENIX_FLAMES_COLORS[]     = { { SNAP, SPARK_WHITE }, { EARLY_FADE, ORANGE }, { STEADY_FADE, RED }, { SMOOTH_FADE, CRIMSON } };
 const Look PHOENIX_FLAMES                   = { EXPLOSION, PHOENIX_FLAMES_COLORS, 100, FIXED_COLORS };
 
+// Virgo. Ikki's flames pushing toward Shaka: flaring orange, turning red,
+// then falling back to embers. Give each LED its own group, each starting
+// a little later and burning a little shorter than the one before, so
+// the fire reaches out and is pushed back (see Scenes.h).
+const ColorStop PHOENIX_PUSH_COLORS[]       = { { EARLY_FADE, ORANGE }, { STEADY_FADE, RED }, { SMOOTH_FADE, CINDER } };
+const Look PHOENIX_PUSH                     = { FLAME, PHOENIX_PUSH_COLORS, 50, FIXED_COLORS };
+
 // Virgo. Shaka's serenity: gold breathing slowly to a warm white.
 const ColorStop SHAKA_SERENITY_COLORS[]     = { { SMOOTH_FADE, GOLD }, { SMOOTH_FADE, WARM_WHITE } };
 const Look SHAKA_SERENITY                   = { GRADIENT, SHAKA_SERENITY_COLORS, 0, FIXED_COLORS };
