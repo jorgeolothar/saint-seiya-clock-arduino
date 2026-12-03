@@ -68,6 +68,12 @@
 //    the same cycle ms + pause, so they stay in step. A group can be
 //    both: dimmed(70, delayed(2000, { ... })).
 //
+//    A look that travels or spreads along a group (a FLOW, a lightning
+//    sky's clouds, rainbow colors) goes from its first LED to its last.
+//    To send it the other way:
+//
+//    reversed({ hour, LEDs, on look, off look, cycle ms, repeat }),
+//
 //  THE SETTINGS OF EACH SCENE
 //
 //    USE_... ....... remove the two slashes to switch the scene on

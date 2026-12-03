@@ -104,6 +104,15 @@ constexpr Group DIM_GROUPS[] = {
   dimmed(100, { ALWAYS, 1, ON_LOOK, OFF, 0, REPEAT }),
 };
 CRGB dimLeds[ledsIn(DIM_GROUPS)];
+
+// The same flow twice, the second reversed(): for the FLOW checks
+const Look FLOWING_LOOK = { FLOW, RED_BLUE, 100, FIXED_COLORS };
+constexpr Group WAY_GROUPS[] = {
+  { ALWAYS, 4, FLOWING_LOOK, OFF, 1000, REPEAT },
+  reversed({ ALWAYS, 4, FLOWING_LOOK, OFF, 1000, REPEAT }),
+};
+CRGB wayLeds[ledsIn(WAY_GROUPS)];
+const Scene wayScene(SCENE_GROUPS(WAY_GROUPS), wayLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 100 }, 0);
 const Scene dimScene(SCENE_GROUPS(DIM_GROUPS), dimLeds, { SPOTLIGHT, clockTime(0, 0, 0), TEST_POWER, 40 }, 0);
 
 // Which groups of a scene are on at a time of day, as a string like "1....": 1 = on
@@ -209,6 +218,9 @@ static void checkScenes() {
   const Group both = dimmed(50, delayed(500, TEST_GROUPS[0])), other = delayed(500, dimmed(50, TEST_GROUPS[0]));
   check(both.delayMs == 500 && both.brightness == 127 && other.delayMs == 500 && other.brightness == 127,
         "dimmed() and delayed() together, in either order, keep both");
+  const Group back = reversed(dimmed(50, delayed(500, TEST_GROUPS[0])));
+  check(back.reversed && !TEST_GROUPS[0].reversed && back.brightness == 127 && back.delayMs == 500 &&
+        dimmed(50, back).reversed && delayed(500, back).reversed, "reversed() keeps dimmed() and delayed(), and they keep it");
 
   drawScene(spotlight, clockTime(1, 0, 30), 60, true, false, false);
   check(spotlight.leds[0] == R, "sped up 60 times: 30 clock seconds play as half a real second");
@@ -694,6 +706,14 @@ static void checkFlow() {
   const uint32_t lag = (uint32_t)((uint64_t)65535 * 255 * 254 / (100 * 255));   // 166,458 ms
   check(drawGroup(longest, true, lag - 1, 254, 0, 0, true) == K && !(drawGroup(longest, true, lag + 1000, 254, 0, 0, true) == K),
         "the longest lag (65535 ms, 255%, 255 LEDs) doesn't overflow");
+
+  bool mirrored = true, moving = false;
+  for (uint32_t ms = 0; ms < 3000; ms += 7) {
+    drawScene(wayScene, ms, 1, true, false, false);
+    for (uint8_t led = 0; led < 4; led++) mirrored = mirrored && wayLeds[4 + led] == wayLeds[3 - led];
+    moving = moving || !(wayLeds[4] == wayLeds[7]);
+  }
+  check(mirrored && moving, "reversed(): the same flow, from the group's last LED to its first");
 }
 
 static void checkClouds() {

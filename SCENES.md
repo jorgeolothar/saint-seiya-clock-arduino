@@ -110,6 +110,14 @@ Keep it to a modest cut, like 60 to 90%, to even out neighbors. Brightness is a 
 
 Until its delay is over, a delayed group shows its off look. Give the groups that take turns the same cycle ms plus pause (6.5 s here), so they stay in step. A group can be both delayed and dimmed: `dimmed(70, delayed(2000, { ... }))`.
 
+**Going the other way.** A look that travels or spreads along a group, like a `FLOW`, a lightning sky's clouds or rainbow colors, goes from the group's first LED on the chain to its last. `reversed()` sends it the other way:
+
+```cpp
+  reversed({ 3, 6, NEBULA_STREAM, OFF, 2500, REPEAT }),   // Gemini: Shun's stream flows toward Gemini, on his left
+```
+
+It combines with `dimmed()` and `delayed()`.
+
 </details>
 
 ## ⚙️ The settings of each scene
