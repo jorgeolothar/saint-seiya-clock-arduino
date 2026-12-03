@@ -212,8 +212,12 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 6,                    1,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Right: Shaka
 
   // Leo: Aioria's Lightning Plasma striking Cassios, with Shaina
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Far left: Aioria's lightning, beyond the temple (one LED per group,
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        //   so each LED strikes on its own, like a storm)
   { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Left: Aioria
-  { 5,                    1,    CASSIOS_FADING,     OFF,      10000,    pauseThenRepeat(3000) },         // Right: Cassios and Shaina
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Left: Aioria
+  { 5,                    4,    BLOODY_PUNCH,       OFF,      2000,     pauseThenRepeat(3000) },         // Center right: Cassios, defiant, taking Aioria's punch
+  { 5,                    4,    GENMA_HEART,        OFF,      1500,     REPEAT },                        // Right: Shaina
 
   // Cancer: Deathmask pushing Shiryu into the realm of the dead
   reversed({ 4,           6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT }),                       // Left arm: from the center out to the left

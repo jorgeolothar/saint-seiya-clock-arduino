@@ -42,6 +42,7 @@ const CRGB BLACK       = CRGB(0, 0, 0);        // off. As a last color: no trail
 
 // For the Sanctuary's temples (SceneLooks.h)
 const CRGB PALE_GOLD    = CRGB(200, 150, 50);
+const CRGB DIM_GOLD     = CRGB(70, 42, 4);     // a dim, warm gold
 const CRGB WARM_WHITE   = CRGB(255, 210, 140);
 const CRGB DIM_ORANGE   = CRGB(80, 25, 0);
 const CRGB SOFT_PINK    = CRGB(255, 80, 150);

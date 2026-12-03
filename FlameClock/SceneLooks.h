@@ -157,15 +157,27 @@ const Look GHOST_FLAME                      = { FLAME, GHOST_FLAME_COLORS, 70, F
 const ColorStop YOMOTSU_HIRASAKA_COLORS[]   = { { SMOOTH_FADE, VIOLET }, { SMOOTH_FADE, DEEP_PURPLE }, { SMOOTH_FADE, DARK_EMERALD }, { HOLD, DARK_EMERALD } };
 const Look YOMOTSU_HIRASAKA                 = { FLOW, YOMOTSU_HIRASAKA_COLORS, 100, FIXED_COLORS };
 
-// Leo. Aioria's Lightning Plasma: a dark red-violet sky (the Genma Ken
-// controlling him), struck by ice-white bolts.
-const ColorStop LIGHTNING_PLASMA_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, GENMA_VIOLET } };
-const Look LIGHTNING_PLASMA                 = { LIGHTNING, LIGHTNING_PLASMA_COLORS, 40, FIXED_COLORS };
+// Leo. Aioria's Lightning Plasma: his golden cosmos, struck often by
+// white bolts. Give each LED its own group, so the bolts strike at
+// random, like a storm.
+const ColorStop LIGHTNING_PLASMA_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, DIM_GOLD } };
+const Look LIGHTNING_PLASMA                 = { LIGHTNING, LIGHTNING_PLASMA_COLORS, 70, FIXED_COLORS };
 
 // Leo. Cassios fading: rose-violet dimming to dark. Give it a pause, so
 // it rests in the dark before rising again.
 const ColorStop CASSIOS_FADING_COLORS[]     = { { SMOOTH_FADE, ROSE_VIOLET }, { STEADY_FADE, BLACK } };
 const Look CASSIOS_FADING                   = { GRADIENT, CASSIOS_FADING_COLORS, 0, FIXED_COLORS };
+
+// Leo. Aioria's punch landing on Cassios: a burst of bright red that
+// bleeds out to a deep, dim red. Give it a pause, so Cassios stands
+// back up, defiant, before the next blow.
+const ColorStop BLOODY_PUNCH_COLORS[]       = { { SNAP, ROSE_RED }, { EARLY_FADE, BLOOD_RED }, { SMOOTH_FADE, DARK_RED } };
+const Look BLOODY_PUNCH                     = { EXPLOSION, BLOODY_PUNCH_COLORS, 0, FIXED_COLORS };
+
+// Leo. Shaina watching Cassios: a heartbeat fading into the Genma Ken's
+// dark red-violet.
+const ColorStop GENMA_HEART_COLORS[]        = { { EARLY_FADE, BLOOD_RED }, { SMOOTH_FADE, GENMA_VIOLET } };
+const Look GENMA_HEART                      = { HEARTBEAT, GENMA_HEART_COLORS, 40, FIXED_COLORS };
 
 // Virgo. Ikki's phoenix flames: a white-gold flare, cooling to a crimson
 // that keeps crackling and flaring.
