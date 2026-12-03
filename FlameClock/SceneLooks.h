@@ -211,6 +211,12 @@ const Look COFFIN_CRACK                     = { EXPLOSION, COFFIN_CRACK_COLORS, 
 const ColorStop ANTARES_COLORS[]            = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, BLOOD_RED }, { LATE_FADE, RED } };
 const Look ANTARES                          = { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS };
 
+// Scorpio. Hyoga preparing his Diamond Dust, slow and calm: a cold sea
+// blue chilling to ice blue with only shallow throbs, flaring ice white,
+// then settling back.
+const ColorStop DIAMOND_DUST_COLORS[]       = { { SMOOTH_FADE, SEA_BLUE }, { STEADY_FADE, ICE_BLUE }, { LATE_FADE, ICE_WHITE } };
+const Look DIAMOND_DUST                     = { BUILDUP, DIAMOND_DUST_COLORS, 15, FIXED_COLORS };
+
 // Sagittarius. For an LED over Aiolos saving baby Athena: a soft lilac
 // heartbeat.
 const ColorStop BABY_HEARTBEAT_COLORS[]     = { { EARLY_FADE, LILAC }, { SMOOTH_FADE, DIM_LILAC } };
