@@ -195,8 +195,11 @@ constexpr Group SANCTUARY_GROUPS[] = {
 //{ 10,                   1,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
 
   // Sagittarius: Aiolos's arrow, and the message he left
-  { 9,                    1,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Left: Aiolos's wing
-  { 9,                    1,    CANDLE,             OFF,      2000,     REPEAT },                        // Right: the message
+  { 9,                    6,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Left: Aiolos's cloth and its wings
+  // The message is revealed under a spotlight: its edges glow dimmer than its middle
+  dimmed(40, { 9,         1,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) }),        // Right: the message's left edge
+  { 9,                    3,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) },         // Right: the message
+  dimmed(40, { 9,         2,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) }),        // Right: the message's right edge
 //{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Roof: Aiolos saving baby Athena
 
   // Scorpio: Hyoga's Diamond Dust against Milo's Scarlet Needle

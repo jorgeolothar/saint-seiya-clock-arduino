@@ -222,6 +222,13 @@ const Look DIAMOND_DUST                     = { BUILDUP, DIAMOND_DUST_COLORS, 15
 const ColorStop BABY_HEARTBEAT_COLORS[]     = { { EARLY_FADE, LILAC }, { SMOOTH_FADE, DIM_LILAC } };
 const Look BABY_HEARTBEAT                   = { HEARTBEAT, BABY_HEARTBEAT_COLORS, 40, FIXED_COLORS };
 
+// Sagittarius. Aiolos's message, revealed: a faint amber glow slowly
+// brightening to a warm white spotlight, held while the Bronze Saints
+// read it, then fading back. Give it a pause, so it rests in the faint
+// glow before the next reading.
+const ColorStop MESSAGE_REVEALED_COLORS[]   = { { SMOOTH_FADE, WARM_WHITE }, { HOLD, WARM_WHITE }, { SMOOTH_FADE, CANDLE_GLOW } };
+const Look MESSAGE_REVEALED                 = { GRADIENT, MESSAGE_REVEALED_COLORS, 0, FIXED_COLORS };
+
 // Capricorn. Shiryu's cosmos: emerald, flickering hard.
 const ColorStop DRAGON_COSMOS_COLORS[]      = { { SMOOTH_FADE, EMERALD }, { SMOOTH_FADE, DARK_EMERALD } };
 const Look DRAGON_COSMOS                    = { FLAME, DRAGON_COSMOS_COLORS, 70, FIXED_COLORS };
