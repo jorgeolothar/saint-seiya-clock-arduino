@@ -7,7 +7,7 @@ The scenes are optional, and all five are switched off in the sketch as it comes
 | Scene | Groups | Cycle | Pin |
 |---|---|---|---|
 | **Demo** | 1 LED for each effect, always on | — | A3 |
-| **Sanctuary** | 12 zodiac temples, one LED over each fighter, with a look of its own. Athena's temple is ready for later | 24 hours, like the hours ring: the temples light up one per hour from midnight, then go out in the same order from noon. Each burns for 12 hours | D10 |
+| **Sanctuary** | 12 zodiac temples, each with an LED strip on its ceiling, split into groups over its fighters, each with a look of its own. Athena's temple is ready for later | 24 hours, like the hours ring: the temples light up one per hour from midnight, then go out in the same order from noon. Each burns for 12 hours | D10 |
 | **Asgard** | 7 temples, one per hour, then Odin's throne in hour 8 | 8 hours, 3 times a day | D11 |
 | **Poseidon** | 7 temples, one per hour, then Poseidon's throne in hour 8 | 8 hours, 3 times a day | D12 |
 | **Hades** | 7 temples, one per hour, then Hades' throne in hour 8 | 8 hours, 3 times a day | A0 |
@@ -118,6 +118,16 @@ Until its delay is over, a delayed group shows its off look. Give the groups tha
 
 It combines with `dimmed()` and `delayed()`.
 
+**Spreading, and pushed back.** A look that stays in place, like an explosion, can still spread along a strip: make each LED its own group, each delayed a little more than the one before:
+
+```cpp
+  delayed(300, { 7, 1, COFFIN_CRACK, OFF, 3000, pauseThenRepeat(3000) }),   // Libra: the crack starts next to the sword,
+  delayed(420, { 7, 1, COFFIN_CRACK, OFF, 3000, pauseThenRepeat(3000) }),   // then spreads, one LED at a time
+  delayed(540, { 7, 1, COFFIN_CRACK, OFF, 3000, pauseThenRepeat(3000) }),
+```
+
+To make it pull back as well, as if pushed, also give each one a shorter cycle than the one before, so the farthest goes out first: Virgo's fire does this. Either way, keep each group's cycle ms plus pause the same, so they stay in step.
+
 </details>
 
 ## ⚙️ The settings of each scene
@@ -189,7 +199,7 @@ These come in **SceneLooks.h**. Any flame from `Flames.h` works in a scene too. 
 | `MOVING_RAINBOW` | [`FLOW`](#-flowing-looks) | A rainbow that travels along the group. Give it 6 LEDs or more |
 | `COOLANT` | [`FLOW`](#-flowing-looks) | Pulses of ice blue running through a dim teal tube |
 
-**The Sanctuary's looks.** `SceneLooks.h` also holds a look for each fighter in the Sanctuary, from `MU_HAMMER` in Aries to `NEBULA_STORM` in Pisces, and a few for extra LEDs. `Scenes.h` shows which temple uses which. Each look you use takes a little memory, so a scene of your own can reuse them, with [its own amount](#️-setting-up-the-groups) on a line.
+**The Sanctuary's looks.** `SceneLooks.h` also holds a look for each fighter in the Sanctuary, from `MU_HAMMER` in Aries to `NEBULA_STORM` in Pisces, a few for the temples' roofs, and some that no temple uses now, ready for a scene of your own. `Scenes.h` shows which temple uses which. Each look you use takes a little memory, so a scene of your own can reuse them, with [its own amount](#️-setting-up-the-groups) on a line.
 
 Scene looks are written the same way as flames: see [Making your own flame](README.md#️-making-your-own-flame) in the README.
 
@@ -291,7 +301,7 @@ const Look STORM_SKY               = { LIGHTNING, LIGHTNING_COLORS, 30, FIXED_CO
 
 Each flash takes 150 ms: it goes into the flash color (here with `SNAP`: at once), then fades back into the sky, quickly at first. The next one follows 60 to 180 ms after it starts. A strike is over in under 0.7 seconds.
 
-**A group's LEDs strike together,** like one sky. For clouds that strike on their own, make each cloud its own group with the same hour. To make one cloud strike more often than the others, give its line its own amount.
+**A group's LEDs strike together,** like one sky. For clouds that strike on their own, make each cloud its own group with the same hour. To make one cloud strike more often than the others, give its line its own amount. One LED per group makes the strikes pop here and there, like a storm: see Leo and Aquarius in `Scenes.h`. To keep drifting clouds across one-LED groups, delay each by a share of the cycle, as in Pisces.
 
 **Drifting clouds.** With more than one sky color, the sky drifts along the group like a flowing look, one wave along it per cycle, and the strikes light up over it:
 
@@ -447,10 +457,14 @@ The Uno and Nano have 2 KB of memory. Each scene switched on takes some of it fo
 
 | Switched on | Memory used |
 |---|---|
-| 1 ring, no scenes | 496 bytes (24%) |
-| 1 ring and the demo | 757 bytes (36%) |
-| 1 ring and the Sanctuary | 961 bytes (46%) |
-| 3 rings and all five scenes | 1,689 bytes (82%) |
+| 1 ring, no scenes | 505 bytes (24%) |
+| 1 ring and the demo | 770 bytes (37%) |
+| 1 ring and the Sanctuary | 1,464 bytes (71%) |
+| 3 rings and the Sanctuary | 1,580 bytes (77%) |
+| 3 rings and every scene but the Sanctuary | 1,283 bytes (62%) |
+| 3 rings and all five scenes | Doesn't fit: 2,218 bytes (108%) |
+
+With its ceiling strips, the Sanctuary has 144 LEDs, and takes about 430 bytes for them. To run it with other scenes, put the scenes on an ESP32, which has plenty of memory: see [Two Boards](README.md#-two-boards-optional) in the README.
 
 If the clock resets by itself or the LEDs show garbage, memory may be running out: switch off a scene you don't need.
 

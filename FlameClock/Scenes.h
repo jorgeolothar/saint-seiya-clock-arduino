@@ -158,10 +158,13 @@ constexpr Group DEMO_GROUPS[] = {
 //  the temples go out.
 //
 //  Wired from Athena's temple (closest to the Arduino) to Pisces, then
-//  down to Aries, and left to right inside each temple. One LED over
-//  each fighter, each with a look of its own (SceneLooks.h). The lines
-//  with slashes are extra LEDs for later: remove the slashes once the
-//  LED is wired in, in its place on the chain.
+//  down to Aries. Each temple has an LED strip on its ceiling, wired
+//  left to right as seen from the front (Cancer's is two strips at an
+//  angle, wired as one), split into groups over its fighters, each with
+//  a look of its own (SceneLooks.h). The groups are sized for 12 LEDs a
+//  temple for now. The lines with slashes are LEDs for later, like a
+//  temple's roof: remove the slashes once they are wired in, in their
+//  place on the chain.
 // ---------------------------------------------------------------------
 // #define USE_SANCTUARY
 #define SANCTUARY_PIN   NANO_OR_ESP32(10, 1)
@@ -170,7 +173,7 @@ constexpr Group DEMO_GROUPS[] = {
 constexpr SceneSettings SANCTUARY = {
   .lighting          = FILL_AND_EMPTY,
   .start             = clockTime(0, 0, 0),
-  .power             = { 2000, 20 },   // A 5V 10A supply: 2 A covers every LED at full
+  .power             = { 2000, 20 },   // 2 A of a 5V 10A supply: the strips are dimmed if they would draw more
   .brightnessPercent = 50,
 };
 
