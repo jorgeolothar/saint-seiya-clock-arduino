@@ -278,7 +278,13 @@ const Look AURORAS_COLLIDING                = { LIGHTNING, AURORAS_COLLIDING_COL
 const ColorStop ROYAL_DEMON_ROSE_COLORS[]   = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, SOFT_PINK } };
 const Look ROYAL_DEMON_ROSE                 = { GRADIENT, ROYAL_DEMON_ROSE_COLORS, 0, FIXED_COLORS };
 
-// Pisces. Shun's Nebula Storm, in a cloud: pink and violet drifting,
-// struck by white flashes.
-const ColorStop NEBULA_STORM_COLORS[]       = { { SNAP, SPARK_WHITE }, { SMOOTH_FADE, DIM_PINK }, { SMOOTH_FADE, DEEP_PURPLE } };
-const Look NEBULA_STORM                     = { LIGHTNING, NEBULA_STORM_COLORS, 40, FIXED_COLORS };
+// Pisces. Shun's Nebula Storm, unleashed in a cloud: pink and violet
+// drifting, struck often by white flashes. Bright enough to shine
+// through a fiber cloud, with the flashes standing out.
+const ColorStop NEBULA_STORM_COLORS[]       = { { SNAP, SPARK_WHITE }, { SMOOTH_FADE, MID_PINK }, { SMOOTH_FADE, MID_VIOLET } };
+const Look NEBULA_STORM                     = { LIGHTNING, NEBULA_STORM_COLORS, 70, FIXED_COLORS };
+
+// Pisces. Aphrodite's roses in flight: rose-red waves running through a
+// deep, dark red.
+const ColorStop ROSES_IN_FLIGHT_COLORS[]    = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, CRIMSON }, { SMOOTH_FADE, DARK_RED }, { HOLD, DARK_RED } };
+const Look ROSES_IN_FLIGHT                  = { FLOW, ROSES_IN_FLIGHT_COLORS, 100, FIXED_COLORS };

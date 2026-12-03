@@ -179,10 +179,16 @@ constexpr Group SANCTUARY_GROUPS[] = {
   // Athena's temple: for later, no diorama yet
 //{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // The whole temple
 
-  // Pisces: Aphrodite's roses against Shun's gathering Nebula Storm
-  { 12,                   1,    ROYAL_DEMON_ROSE,   OFF,      6000,     REPEAT },                        // Left: Aphrodite
-  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: the cloud over Shun
-//{ 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: a 2nd LED in the cloud
+  // Pisces: Aphrodite's roses against Shun's Nebula Storm, unleashed
+  { 12,                   5,    ROSES_IN_FLIGHT,    OFF,      2000,     REPEAT },                        // Left: Aphrodite's roses, flying toward Shun
+  { 12,                   2,    OFF,                OFF,      0,        REPEAT },                        // Center: dark, to set the two apart
+  // Shun's Nebula Storm, in the cloud over him: one LED per group, so the lightning pops
+  // here and there. Each is delayed a fifth of the cycle more, so the sky still drifts.
+  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: Shun's Nebula Storm
+  delayed(1600, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(3200, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(4800, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(6400, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
 
   // Aquarius: Camus's and Hyoga's Aurora Executions colliding
   { 11,                   4,    CAMUS_EXECUTION,    OFF,      1500,     REPEAT },                        // Left: Camus's Aurora Execution
