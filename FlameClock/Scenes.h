@@ -204,8 +204,16 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 8,                    1,    ANTARES,            OFF,      4000,     pauseThenRepeat(5000) },         // Right: Milo
 
   // Libra: Shiryu cutting Hyoga out of the Freezing Coffin
-  { 7,                    1,    LIBRA_SWORD,        OFF,      4000,     REPEAT },                        // Left: Shiryu
-  { 7,                    1,    COOL,               OFF,      2000,     REPEAT,                  10 },   // Right: the Freezing Coffin
+  { 7,                    5,    LIBRA_SWORD,        OFF,      4000,     pauseThenRepeat(2000) },         // Left: Shiryu, striking with the Libra sword
+  // The Freezing Coffin cracks under the blow, the crack spreading from the sword's side:
+  // each LED starts a little later. Keep cycle + pause at 6 s, like the sword's.
+  delayed(300, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(420, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(540, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(660, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(780, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(900, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(1020, { 7,      1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
 
   // Virgo: Ikki's Phoenix flames against Shaka's meditation
   dimmed(40, { 6,         2,    SHAKA_SERENITY,     OFF,      8000,     REPEAT }),                       // Left: a Buddha statue

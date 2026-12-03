@@ -200,6 +200,12 @@ const Look SHAKA_SERENITY                   = { GRADIENT, SHAKA_SERENITY_COLORS,
 const ColorStop LIBRA_SWORD_COLORS[]        = { { SNAP, SPARK_WHITE }, { EARLY_FADE, DARK_EMERALD } };
 const Look LIBRA_SWORD                      = { PULSES, LIBRA_SWORD_COLORS, 1, FIXED_COLORS };
 
+// Libra. The Freezing Coffin cracking under the sword: an ice-white
+// burst, crackling as it settles back through ice blue to a cold sea
+// blue. Give it a pause, so the ice holds until the next strike.
+const ColorStop COFFIN_CRACK_COLORS[]       = { { SNAP, ICE_WHITE }, { EARLY_FADE, ICE_BLUE }, { SMOOTH_FADE, SEA_BLUE } };
+const Look COFFIN_CRACK                     = { EXPLOSION, COFFIN_CRACK_COLORS, 60, FIXED_COLORS };
+
 // Scorpio. Milo's Scarlet Needle: dark red throbbing faster and faster,
 // the 14 stings, then bursting in scarlet: Antares.
 const ColorStop ANTARES_COLORS[]            = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, BLOOD_RED }, { LATE_FADE, RED } };
