@@ -216,9 +216,8 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 5,                    1,    CASSIOS_FADING,     OFF,      10000,    pauseThenRepeat(3000) },         // Right: Cassios and Shaina
 
   // Cancer: Deathmask pushing Shiryu into the realm of the dead
-  { 4,                    1,    WILL_O_WISP,        OFF,      0,        REPEAT },                        // Back left
-//{ 4,                    1,    GHOST_FLAME,        OFF,      2000,     REPEAT },                        // Center: inside the green flame
-  { 4,                    1,    FAINT_HEART,        OFF,      1500,     REPEAT },                        // Back right
+  reversed({ 4,           6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT }),                       // Left arm: from the center out to the left
+  { 4,                    6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT },                        // Right arm: from the center out to the right
 
   // Gemini: the Galaxian Explosion against Shun
   { 3,                    2,    GALAXIAN_BACKDROP,  OFF,      4000,     pauseThenRepeat(6000) },         // Left column: the cosmos behind

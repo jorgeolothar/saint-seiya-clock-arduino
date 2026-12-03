@@ -152,6 +152,11 @@ const Look FAINT_HEART                      = { HEARTBEAT, FAINT_HEART_COLORS, 4
 const ColorStop GHOST_FLAME_COLORS[]        = { { SMOOTH_FADE, GHOST_GREEN }, { SMOOTH_FADE, DIM_TEAL } };
 const Look GHOST_FLAME                      = { FLAME, GHOST_FLAME_COLORS, 70, FIXED_COLORS };
 
+// Cancer. Deathmask's Yomotsu Hirasaka: purple waves of the realm of the
+// dead rolling out through a dim underworld green.
+const ColorStop YOMOTSU_HIRASAKA_COLORS[]   = { { SMOOTH_FADE, VIOLET }, { SMOOTH_FADE, DEEP_PURPLE }, { SMOOTH_FADE, DARK_EMERALD }, { HOLD, DARK_EMERALD } };
+const Look YOMOTSU_HIRASAKA                 = { FLOW, YOMOTSU_HIRASAKA_COLORS, 100, FIXED_COLORS };
+
 // Leo. Aioria's Lightning Plasma: a dark red-violet sky (the Genma Ken
 // controlling him), struck by ice-white bolts.
 const ColorStop LIGHTNING_PLASMA_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, GENMA_VIOLET } };
