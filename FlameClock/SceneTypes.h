@@ -61,14 +61,17 @@ struct Group {
   uint16_t pauseMs;       // With REPEAT: the wait between cycles, in thousandths of a second
   uint8_t amount;         // The on look's amount for this group, or LOOK_AMOUNT for its own
   uint8_t brightness;     // Its share of the scene's brightness: 255 = all of it (see dimmed())
+  uint16_t delayMs;       // How long after it turns on its first cycle starts (see delayed())
+  bool reversed;          // Plays from its last LED to its first (see reversed())
 
   constexpr Group(uint8_t onHour, uint8_t leds, const Look &onLook, const Look &offLook,
                   uint16_t cycle, Again again, uint8_t amt = LOOK_AMOUNT)
     : hour(onHour), ledCount(leds), on(&onLook), off(&offLook), cycleMs(cycle),
-      repeat(again.repeat), pauseMs(again.pauseMs), amount(amt), brightness(255) {}
-  constexpr Group(const Group &g, uint8_t bright)   // The same group, at another brightness
+      repeat(again.repeat), pauseMs(again.pauseMs), amount(amt), brightness(255), delayMs(0), reversed(false) {}
+  constexpr Group(const Group &g, uint8_t bright, uint16_t delay, bool reverse)   // The same group, changed
     : hour(g.hour), ledCount(g.ledCount), on(g.on), off(g.off), cycleMs(g.cycleMs),
-      repeat(g.repeat), pauseMs(g.pauseMs), amount(g.amount), brightness(bright) {}
+      repeat(g.repeat), pauseMs(g.pauseMs), amount(g.amount), brightness(bright), delayMs(delay),
+      reversed(reverse) {}
   Group() = default;      // An empty group, to copy one out of program space into
 };
 
@@ -78,8 +81,27 @@ struct Group {
 // brightnessPercent instead, which keeps fades smoother. ----
 int DIMMED_GOES_FROM_1_TO_100();   // Never defined: a dimmed() outside 1 to 100 stops the build here
 constexpr Group dimmed(int percent, const Group &group) {
-  return (percent < 1 || percent > 100) ? Group(group, (uint8_t)DIMMED_GOES_FROM_1_TO_100())
-                                        : Group(group, (uint8_t)(percent * 255 / 100));
+  return (percent < 1 || percent > 100) ? Group(group, (uint8_t)DIMMED_GOES_FROM_1_TO_100(), group.delayMs, group.reversed)
+                                        : Group(group, (uint8_t)(percent * 255 / 100), group.delayMs, group.reversed);
+}
+
+// ---- A group that starts its cycles a little after its neighbors, so
+// groups that turn on together can take turns: delayed(2000, { 2, 4,
+// PEGASUS_METEORS, OFF, 1500, pauseThenRepeat(5000) }) answers 2 seconds
+// after the others. Until then it shows its off look. Give the groups
+// that take turns the same cycle + pause, so they stay in step. ----
+long DELAYED_GOES_FROM_0_TO_65535_MS();   // Never defined: a delayed() outside 0 to 65535 stops the build here
+constexpr Group delayed(long ms, const Group &group) {
+  return (ms < 0 || ms > 65535) ? Group(group, group.brightness, (uint16_t)DELAYED_GOES_FROM_0_TO_65535_MS(), group.reversed)
+                                : Group(group, group.brightness, (uint16_t)ms, group.reversed);
+}
+
+// ---- A group played from its last LED to its first: reversed({ 3, 6,
+// NEBULA_STREAM, OFF, 2500, REPEAT }) flows the other way along the
+// chain. For a look that travels or spreads along a group: a FLOW, a
+// lightning sky's clouds, or rainbow colors. ----
+constexpr Group reversed(const Group &group) {
+  return Group(group, group.brightness, group.delayMs, true);
 }
 
 // ---- Something kept in program space (flash) instead of memory ----

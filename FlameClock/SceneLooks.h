@@ -108,6 +108,10 @@ const Look SEA                    = { GRADIENT, SEA_COLORS, 0, FIXED_COLORS };
 const ColorStop MU_HAMMER_COLORS[]          = { { SNAP, SPARK_WHITE }, { EARLY_FADE, PALE_GOLD } };
 const Look MU_HAMMER                        = { PULSES, MU_HAMMER_COLORS, 3, FIXED_COLORS };
 
+// Aries. The workbench's light: one amber, flickering without a rhythm.
+const ColorStop WORK_LIGHT_COLORS[]         = { { SMOOTH_FADE, AMBER } };
+const Look WORK_LIGHT                       = { FLAME, WORK_LIGHT_COLORS, 50, FIXED_COLORS };
+
 // Taurus. Aldebaran's Great Horn: a gold-white blast, cooling through
 // amber to a dim orange, crackling a little.
 const ColorStop GREAT_HORN_COLORS[]         = { { SNAP, SPARK_WHITE }, { EARLY_FADE, GOLD }, { STEADY_FADE, AMBER }, { SMOOTH_FADE, DIM_ORANGE } };
@@ -118,20 +122,22 @@ const Look GREAT_HORN                       = { EXPLOSION, GREAT_HORN_COLORS, 30
 const ColorStop PEGASUS_METEORS_COLORS[]    = { { SNAP, ICE_WHITE }, { EARLY_FADE, SEA_BLUE } };
 const Look PEGASUS_METEORS                  = { PULSES, PEGASUS_METEORS_COLORS, 8, FIXED_COLORS };
 
-// Gemini. The Galaxian Explosion: dark red charging through violet,
-// bursting in starlight white.
-const ColorStop GALAXIAN_EXPLOSION_COLORS[] = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, VIOLET }, { LATE_FADE, SPARK_WHITE } };
+// Gemini. The Galaxian Explosion: deep space blue charging through blue
+// and ice violet, bursting in starlight white.
+const ColorStop GALAXIAN_EXPLOSION_COLORS[] = { { SMOOTH_FADE, SPACE_BLUE }, { STEADY_FADE, SEA_BLUE }, { STEADY_FADE, ICE_VIOLET }, { LATE_FADE, ICE_WHITE } };
 const Look GALAXIAN_EXPLOSION               = { BUILDUP, GALAXIAN_EXPLOSION_COLORS, 60, FIXED_COLORS };
 
-// Gemini. For an LED aimed at the mirrors: dark until the burst, so
-// the mirrors flash with the Galaxian Explosion. Give it the same
-// cycle ms and repeat as GALAXIAN_EXPLOSION, and it fires with it.
-const ColorStop GALAXIAN_FLASH_COLORS[]     = { { SMOOTH_FADE, BLACK }, { STEADY_FADE, DEEP_PURPLE }, { LATE_FADE, SPARK_WHITE } };
-const Look GALAXIAN_FLASH                   = { BUILDUP, GALAXIAN_FLASH_COLORS, 60, FIXED_COLORS };
+// Gemini. The cosmos behind the fight, for the columns: a deep space
+// blue that swells with Gemini's charge and flares ice violet at the
+// burst. Give it the same cycle ms and repeat as GALAXIAN_EXPLOSION, and
+// it follows.
+const ColorStop GALAXIAN_BACKDROP_COLORS[]  = { { SMOOTH_FADE, SPACE_BLUE }, { STEADY_FADE, SEA_BLUE }, { LATE_FADE, ICE_VIOLET } };
+const Look GALAXIAN_BACKDROP                = { BUILDUP, GALAXIAN_BACKDROP_COLORS, 20, FIXED_COLORS };
 
-// Gemini. Shun's Nebula Stream: soft pink drifting to magenta and back.
-const ColorStop NEBULA_STREAM_COLORS[]      = { { SMOOTH_FADE, SOFT_PINK }, { SMOOTH_FADE, NEON_PINK } };
-const Look NEBULA_STREAM                    = { GRADIENT, NEBULA_STREAM_COLORS, 0, FIXED_COLORS };
+// Gemini. Shun's Nebula Stream: bright pink currents running through a
+// dark magenta.
+const ColorStop NEBULA_STREAM_COLORS[]      = { { SMOOTH_FADE, SOFT_PINK }, { SMOOTH_FADE, DIM_PINK }, { HOLD, DIM_PINK }, { HOLD, DIM_PINK } };
+const Look NEBULA_STREAM                    = { FLOW, NEBULA_STREAM_COLORS, 100, FIXED_COLORS };
 
 // Cancer. Will-o'-wisps: a ghost green that stutters and goes out, like
 // souls fading into Yomotsu Hirasaka.
@@ -146,20 +152,44 @@ const Look FAINT_HEART                      = { HEARTBEAT, FAINT_HEART_COLORS, 4
 const ColorStop GHOST_FLAME_COLORS[]        = { { SMOOTH_FADE, GHOST_GREEN }, { SMOOTH_FADE, DIM_TEAL } };
 const Look GHOST_FLAME                      = { FLAME, GHOST_FLAME_COLORS, 70, FIXED_COLORS };
 
-// Leo. Aioria's Lightning Plasma: a dark red-violet sky (the Genma Ken
-// controlling him), struck by ice-white bolts.
-const ColorStop LIGHTNING_PLASMA_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, GENMA_VIOLET } };
-const Look LIGHTNING_PLASMA                 = { LIGHTNING, LIGHTNING_PLASMA_COLORS, 40, FIXED_COLORS };
+// Cancer. Deathmask's Yomotsu Hirasaka: purple waves of the realm of the
+// dead rolling out through a dim underworld green.
+const ColorStop YOMOTSU_HIRASAKA_COLORS[]   = { { SMOOTH_FADE, VIOLET }, { SMOOTH_FADE, DEEP_PURPLE }, { SMOOTH_FADE, DARK_EMERALD }, { HOLD, DARK_EMERALD } };
+const Look YOMOTSU_HIRASAKA                 = { FLOW, YOMOTSU_HIRASAKA_COLORS, 100, FIXED_COLORS };
+
+// Leo. Aioria's Lightning Plasma: his golden cosmos, struck often by
+// white bolts. Give each LED its own group, so the bolts strike at
+// random, like a storm.
+const ColorStop LIGHTNING_PLASMA_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, DIM_GOLD } };
+const Look LIGHTNING_PLASMA                 = { LIGHTNING, LIGHTNING_PLASMA_COLORS, 70, FIXED_COLORS };
 
 // Leo. Cassios fading: rose-violet dimming to dark. Give it a pause, so
 // it rests in the dark before rising again.
 const ColorStop CASSIOS_FADING_COLORS[]     = { { SMOOTH_FADE, ROSE_VIOLET }, { STEADY_FADE, BLACK } };
 const Look CASSIOS_FADING                   = { GRADIENT, CASSIOS_FADING_COLORS, 0, FIXED_COLORS };
 
+// Leo. Aioria's punch landing on Cassios: a burst of bright red that
+// bleeds out to a deep, dim red. Give it a pause, so Cassios stands
+// back up, defiant, before the next blow.
+const ColorStop BLOODY_PUNCH_COLORS[]       = { { SNAP, ROSE_RED }, { EARLY_FADE, BLOOD_RED }, { SMOOTH_FADE, DARK_RED } };
+const Look BLOODY_PUNCH                     = { EXPLOSION, BLOODY_PUNCH_COLORS, 0, FIXED_COLORS };
+
+// Leo. Shaina watching Cassios: a heartbeat fading into the Genma Ken's
+// dark red-violet.
+const ColorStop GENMA_HEART_COLORS[]        = { { EARLY_FADE, BLOOD_RED }, { SMOOTH_FADE, GENMA_VIOLET } };
+const Look GENMA_HEART                      = { HEARTBEAT, GENMA_HEART_COLORS, 40, FIXED_COLORS };
+
 // Virgo. Ikki's phoenix flames: a white-gold flare, cooling to a crimson
 // that keeps crackling and flaring.
 const ColorStop PHOENIX_FLAMES_COLORS[]     = { { SNAP, SPARK_WHITE }, { EARLY_FADE, ORANGE }, { STEADY_FADE, RED }, { SMOOTH_FADE, CRIMSON } };
 const Look PHOENIX_FLAMES                   = { EXPLOSION, PHOENIX_FLAMES_COLORS, 100, FIXED_COLORS };
+
+// Virgo. Ikki's flames pushing toward Shaka: flaring orange, turning red,
+// then falling back to embers. Give each LED its own group, each starting
+// a little later and burning a little shorter than the one before, so
+// the fire reaches out and is pushed back (see Scenes.h).
+const ColorStop PHOENIX_PUSH_COLORS[]       = { { EARLY_FADE, ORANGE }, { STEADY_FADE, RED }, { SMOOTH_FADE, CINDER } };
+const Look PHOENIX_PUSH                     = { FLAME, PHOENIX_PUSH_COLORS, 50, FIXED_COLORS };
 
 // Virgo. Shaka's serenity: gold breathing slowly to a warm white.
 const ColorStop SHAKA_SERENITY_COLORS[]     = { { SMOOTH_FADE, GOLD }, { SMOOTH_FADE, WARM_WHITE } };
@@ -170,15 +200,34 @@ const Look SHAKA_SERENITY                   = { GRADIENT, SHAKA_SERENITY_COLORS,
 const ColorStop LIBRA_SWORD_COLORS[]        = { { SNAP, SPARK_WHITE }, { EARLY_FADE, DARK_EMERALD } };
 const Look LIBRA_SWORD                      = { PULSES, LIBRA_SWORD_COLORS, 1, FIXED_COLORS };
 
+// Libra. The Freezing Coffin cracking under the sword: an ice-white
+// burst, crackling as it settles back through ice blue to a cold sea
+// blue. Give it a pause, so the ice holds until the next strike.
+const ColorStop COFFIN_CRACK_COLORS[]       = { { SNAP, ICE_WHITE }, { EARLY_FADE, ICE_BLUE }, { SMOOTH_FADE, SEA_BLUE } };
+const Look COFFIN_CRACK                     = { EXPLOSION, COFFIN_CRACK_COLORS, 60, FIXED_COLORS };
+
 // Scorpio. Milo's Scarlet Needle: dark red throbbing faster and faster,
 // the 14 stings, then bursting in scarlet: Antares.
 const ColorStop ANTARES_COLORS[]            = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, BLOOD_RED }, { LATE_FADE, RED } };
 const Look ANTARES                          = { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS };
 
+// Scorpio. Hyoga preparing his Diamond Dust, slow and calm: a cold sea
+// blue chilling to ice blue with only shallow throbs, flaring ice white,
+// then settling back.
+const ColorStop DIAMOND_DUST_COLORS[]       = { { SMOOTH_FADE, SEA_BLUE }, { STEADY_FADE, ICE_BLUE }, { LATE_FADE, ICE_WHITE } };
+const Look DIAMOND_DUST                     = { BUILDUP, DIAMOND_DUST_COLORS, 15, FIXED_COLORS };
+
 // Sagittarius. For an LED over Aiolos saving baby Athena: a soft lilac
 // heartbeat.
 const ColorStop BABY_HEARTBEAT_COLORS[]     = { { EARLY_FADE, LILAC }, { SMOOTH_FADE, DIM_LILAC } };
 const Look BABY_HEARTBEAT                   = { HEARTBEAT, BABY_HEARTBEAT_COLORS, 40, FIXED_COLORS };
+
+// Sagittarius. Aiolos's message, revealed: a faint amber glow slowly
+// brightening to a warm white spotlight, held while the Bronze Saints
+// read it, then fading back. Give it a pause, so it rests in the faint
+// glow before the next reading.
+const ColorStop MESSAGE_REVEALED_COLORS[]   = { { SMOOTH_FADE, WARM_WHITE }, { HOLD, WARM_WHITE }, { SMOOTH_FADE, CANDLE_GLOW } };
+const Look MESSAGE_REVEALED                 = { GRADIENT, MESSAGE_REVEALED_COLORS, 0, FIXED_COLORS };
 
 // Capricorn. Shiryu's cosmos: emerald, flickering hard.
 const ColorStop DRAGON_COSMOS_COLORS[]      = { { SMOOTH_FADE, EMERALD }, { SMOOTH_FADE, DARK_EMERALD } };
@@ -189,9 +238,15 @@ const Look DRAGON_COSMOS                    = { FLAME, DRAGON_COSMOS_COLORS, 70,
 const ColorStop EXCALIBUR_COLORS[]          = { { SNAP, ICE_WHITE }, { EARLY_FADE, STEEL } };
 const Look EXCALIBUR                        = { EXPLOSION, EXCALIBUR_COLORS, 0, FIXED_COLORS };
 
-// Capricorn. For an LED under the dragon: the Last Dragon, emerald
-// charging up and bursting white as it rises into heaven.
-const ColorStop LAST_DRAGON_COLORS[]        = { { SMOOTH_FADE, DARK_EMERALD }, { STEADY_FADE, EMERALD }, { LATE_FADE, SPARK_WHITE } };
+// Capricorn. The statue of Athena, standing between them, untouched: a
+// steady pale gold.
+const ColorStop ATHENA_STATUE_COLORS[]      = { { SNAP, PALE_GOLD } };
+const Look ATHENA_STATUE                    = { GRADIENT, ATHENA_STATUE_COLORS, 0, FIXED_COLORS };
+
+// Capricorn. For LEDs under the dragon: the Last Dragon, emerald
+// charging up and bursting white as it rises into heaven, then fading
+// almost to dark: Shiryu's sacrifice.
+const ColorStop LAST_DRAGON_COLORS[]        = { { SMOOTH_FADE, FAINT_EMERALD }, { STEADY_FADE, EMERALD }, { LATE_FADE, SPARK_WHITE } };
 const Look LAST_DRAGON                      = { BUILDUP, LAST_DRAGON_COLORS, 60, FIXED_COLORS };
 
 // Aquarius. The clashing Aurora Executions: aurora colors chasing each
@@ -203,11 +258,33 @@ const Look AURORA_CLASH                     = { FLOW, AURORA_CLASH_COLORS, 50, F
 const ColorStop CAMUS_COLD_COLORS[]         = { { SMOOTH_FADE, ICE_VIOLET }, { SMOOTH_FADE, ICE_BLUE } };
 const Look CAMUS_COLD                       = { GRADIENT, CAMUS_COLD_COLORS, 0, FIXED_COLORS };
 
+// Aquarius. Camus's Aurora Execution, the master's: ice white and ice
+// violet, flickering hard.
+const ColorStop CAMUS_EXECUTION_COLORS[]    = { { SMOOTH_FADE, ICE_WHITE }, { SMOOTH_FADE, ICE_VIOLET } };
+const Look CAMUS_EXECUTION                  = { FLAME, CAMUS_EXECUTION_COLORS, 80, FIXED_COLORS };
+
+// Aquarius. Hyoga's Aurora Execution, the pupil's: ice blue and a deeper
+// sea blue, flickering hard.
+const ColorStop HYOGA_EXECUTION_COLORS[]    = { { SMOOTH_FADE, ICE_BLUE }, { SMOOTH_FADE, SEA_BLUE } };
+const Look HYOGA_EXECUTION                  = { FLAME, HYOGA_EXECUTION_COLORS, 80, FIXED_COLORS };
+
+// Aquarius. Where the two Aurora Executions collide: ice-white flashes,
+// over and over, on a cold blue. Give each LED its own group, so they
+// flash at random, in chaos.
+const ColorStop AURORAS_COLLIDING_COLORS[]   = { { SNAP, ICE_WHITE }, { EARLY_FADE, SEA_BLUE } };
+const Look AURORAS_COLLIDING                = { LIGHTNING, AURORAS_COLLIDING_COLORS, 90, FIXED_COLORS };
+
 // Pisces. Aphrodite's Royal Demon Rose: rose red swelling to soft pink.
 const ColorStop ROYAL_DEMON_ROSE_COLORS[]   = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, SOFT_PINK } };
 const Look ROYAL_DEMON_ROSE                 = { GRADIENT, ROYAL_DEMON_ROSE_COLORS, 0, FIXED_COLORS };
 
-// Pisces. Shun's Nebula Storm, in a cloud: pink and violet drifting,
-// struck by white flashes.
-const ColorStop NEBULA_STORM_COLORS[]       = { { SNAP, SPARK_WHITE }, { SMOOTH_FADE, DIM_PINK }, { SMOOTH_FADE, DEEP_PURPLE } };
-const Look NEBULA_STORM                     = { LIGHTNING, NEBULA_STORM_COLORS, 40, FIXED_COLORS };
+// Pisces. Shun's Nebula Storm, unleashed in a cloud: pink and violet
+// drifting, struck often by white flashes. Bright enough to shine
+// through a fiber cloud, with the flashes standing out.
+const ColorStop NEBULA_STORM_COLORS[]       = { { SNAP, SPARK_WHITE }, { SMOOTH_FADE, MID_PINK }, { SMOOTH_FADE, MID_VIOLET } };
+const Look NEBULA_STORM                     = { LIGHTNING, NEBULA_STORM_COLORS, 70, FIXED_COLORS };
+
+// Pisces. Aphrodite's roses in flight: rose-red waves running through a
+// deep, dark red.
+const ColorStop ROSES_IN_FLIGHT_COLORS[]    = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, CRIMSON }, { SMOOTH_FADE, DARK_RED }, { HOLD, DARK_RED } };
+const Look ROSES_IN_FLIGHT                  = { FLOW, ROSES_IN_FLIGHT_COLORS, 100, FIXED_COLORS };

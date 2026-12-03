@@ -59,6 +59,21 @@
 //    fades smoother. 70% of the light looks only a little dimmer; for a
 //    group that looks clearly dimmer, try 30% or less.
 //
+//    Groups that turn on together start their cycles together. To make
+//    one answer the others, start it later, in thousandths of a second:
+//
+//    delayed(2000, { hour, LEDs, on look, off look, cycle ms, repeat }),
+//
+//    Until then it shows its off look. Give the groups that take turns
+//    the same cycle ms + pause, so they stay in step. A group can be
+//    both: dimmed(70, delayed(2000, { ... })).
+//
+//    A look that travels or spreads along a group (a FLOW, a lightning
+//    sky's clouds, rainbow colors) goes from its first LED to its last.
+//    To send it the other way:
+//
+//    reversed({ hour, LEDs, on look, off look, cycle ms, repeat }),
+//
 //  THE SETTINGS OF EACH SCENE
 //
 //    USE_... ....... remove the two slashes to switch the scene on
@@ -143,10 +158,13 @@ constexpr Group DEMO_GROUPS[] = {
 //  the temples go out.
 //
 //  Wired from Athena's temple (closest to the Arduino) to Pisces, then
-//  down to Aries, and left to right inside each temple. One LED over
-//  each fighter, each with a look of its own (SceneLooks.h). The lines
-//  with slashes are extra LEDs for later: remove the slashes once the
-//  LED is wired in, in its place on the chain.
+//  down to Aries. Each temple has an LED strip on its ceiling, wired
+//  left to right as seen from the front (Cancer's is two strips at an
+//  angle, wired as one), split into groups over its fighters, each with
+//  a look of its own (SceneLooks.h). The groups are sized for 12 LEDs a
+//  temple for now. The lines with slashes are LEDs for later, like a
+//  temple's roof: remove the slashes once they are wired in, in their
+//  place on the chain.
 // ---------------------------------------------------------------------
 // #define USE_SANCTUARY
 #define SANCTUARY_PIN   NANO_OR_ESP32(10, 1)
@@ -155,43 +173,108 @@ constexpr Group DEMO_GROUPS[] = {
 constexpr SceneSettings SANCTUARY = {
   .lighting          = FILL_AND_EMPTY,
   .start             = clockTime(0, 0, 0),
-  .power             = { 2000, 20 },   // A 5V 10A supply: 2 A covers every LED at full
+  .power             = { 2000, 20 },   // 2 A of a 5V 10A supply: the strips are dimmed if they would draw more
   .brightnessPercent = 50,
 };
 
 constexpr Group SANCTUARY_GROUPS[] = {
 //  hour                  LEDs  on look             off look  cycle ms  repeat                   amount
-//{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Athena's temple
-  { 12,                   1,    ROYAL_DEMON_ROSE,   OFF,      6000,     REPEAT },                        // Pisces: Aphrodite
-  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Pisces: Shun's cloud
-//{ 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Pisces: a 2nd LED in the cloud
-//{ 11,                   1,    CAMUS_COLD,         OFF,      8000,     REPEAT },                        // Aquarius: over Camus
-  { 11,                   2,    AURORA_CLASH,       OFF,      4000,     REPEAT },                        // Aquarius: the clash, center
-//{ 11,                   1,    FREEZE_RAY,         OFF,      4000,     pauseThenRepeat(4000) },         // Aquarius: over Hyoga
-  { 10,                   1,    DRAGON_COSMOS,      OFF,      2000,     REPEAT },                        // Capricorn: Shiryu
-  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(4000) },         // Capricorn: Shura
-//{ 10,                   1,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Capricorn: under the dragon, on the roof
-  { 9,                    1,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Sagittarius: Aiolos's wing
-  { 9,                    1,    CANDLE,             OFF,      2000,     REPEAT },                        // Sagittarius: the message
-//{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Sagittarius: Aiolos saving baby Athena, on the roof
-  { 8,                    1,    STORM_SKY,          OFF,      0,        REPEAT,                  100 },  // Scorpio: Hyoga's Diamond Dust
-  { 8,                    1,    ANTARES,            OFF,      4000,     pauseThenRepeat(5000) },         // Scorpio: Milo
-  { 7,                    1,    LIBRA_SWORD,        OFF,      4000,     REPEAT },                        // Libra: Shiryu
-  { 7,                    1,    COOL,               OFF,      2000,     REPEAT,                  10 },   // Libra: the Freezing Coffin
-  { 6,                    1,    PHOENIX_FLAMES,     OFF,      4000,     pauseThenRepeat(4000) },         // Virgo: Ikki and the phoenix
-  { 6,                    1,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Virgo: Shaka
-  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Leo: Aioria
-  { 5,                    1,    CASSIOS_FADING,     OFF,      10000,    pauseThenRepeat(3000) },         // Leo: Cassios and Shaina
-  { 4,                    1,    WILL_O_WISP,        OFF,      0,        REPEAT },                        // Cancer: behind, left
-//{ 4,                    1,    GHOST_FLAME,        OFF,      2000,     REPEAT },                        // Cancer: inside the green flame
-  { 4,                    1,    FAINT_HEART,        OFF,      1500,     REPEAT },                        // Cancer: behind, right
-  { 3,                    1,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Gemini: Gemini
-//{ 3,                    1,    GALAXIAN_FLASH,     OFF,      4000,     pauseThenRepeat(6000) },         // Gemini: front, aimed at the mirrors
-  { 3,                    1,    NEBULA_STREAM,      OFF,      6000,     REPEAT },                        // Gemini: Shun
-  { 2,                    1,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Taurus: Aldebaran
-  { 2,                    1,    PEGASUS_METEORS,    OFF,      1500,     pauseThenRepeat(3500) },         // Taurus: Seiya
-  { 1,                    1,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Aries: Mu, front
-  { 1,                    1,    FIRE,               OFF,      2000,     REPEAT },                        // Aries: the forge, back
+  // Athena's temple: for later, no diorama yet
+//{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // The whole temple
+
+  // Pisces: Aphrodite's roses against Shun's Nebula Storm, unleashed
+  { 12,                   5,    ROSES_IN_FLIGHT,    OFF,      2000,     REPEAT },                        // Left: Aphrodite's roses, flying toward Shun
+  { 12,                   2,    OFF,                OFF,      0,        REPEAT },                        // Center: dark, to set the two apart
+  // Shun's Nebula Storm, in the cloud over him: one LED per group, so the lightning pops
+  // here and there. Each is delayed a fifth of the cycle more, so the sky still drifts.
+  { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: Shun's Nebula Storm
+  delayed(1600, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(3200, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(4800, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(6400, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+
+  // Aquarius: Camus's and Hyoga's Aurora Executions colliding
+  { 11,                   4,    CAMUS_EXECUTION,    OFF,      1500,     REPEAT },                        // Left: Camus's Aurora Execution
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
+  { 11,                   4,    HYOGA_EXECUTION,    OFF,      1500,     REPEAT },                        // Right: Hyoga's Aurora Execution
+
+  // Capricorn: Shiryu fighting back against Shura's Excalibur
+  delayed(1500, { 10,     5,    DRAGON_COSMOS,      OFF,      2500,     pauseThenRepeat(3500) }),        // Left: Shiryu, his cosmos rising to answer
+  dimmed(30, { 10,        2,    ATHENA_STATUE,      OFF,      0,        REPEAT }),                       // Center, at the back: the statue of Athena
+  // Shura's Excalibur sweeps from his side toward the middle: each LED starts a little
+  // later, from the right end. Keep cycle + pause at 6 s, like Shiryu's.
+  delayed(240, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(180, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(120, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  delayed(60, { 10,       1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
+  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) },         // Right: Shura
+//{ 10,                   4,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
+
+  // Sagittarius: Aiolos's arrow, and the message he left
+  { 9,                    6,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // Left: Aiolos's cloth and its wings
+  // The message is revealed under a spotlight: its edges glow dimmer than its middle
+  dimmed(40, { 9,         1,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) }),        // Right: the message's left edge
+  { 9,                    3,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) },         // Right: the message
+  dimmed(40, { 9,         2,    MESSAGE_REVEALED,   OFF,      12000,    pauseThenRepeat(6000) }),        // Right: the message's right edge
+//{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Roof: Aiolos saving baby Athena
+
+  // Scorpio: Hyoga's Diamond Dust against Milo's Scarlet Needle
+  { 8,                    6,    DIAMOND_DUST,       OFF,      5000,     pauseThenRepeat(3000) },         // Left: Hyoga, preparing his Diamond Dust
+  delayed(5000, { 8,      6,    ANTARES,            OFF,      2500,     pauseThenRepeat(5500),   100 }), // Right: Milo, answering with the Scarlet Needle
+
+  // Libra: Shiryu cutting Hyoga out of the Freezing Coffin
+  { 7,                    5,    LIBRA_SWORD,        OFF,      4000,     pauseThenRepeat(2000) },         // Left: Shiryu, striking with the Libra sword
+  // The Freezing Coffin cracks under the blow, the crack spreading from the sword's side:
+  // each LED starts a little later. Keep cycle + pause at 6 s, like the sword's.
+  delayed(300, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(420, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(540, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(660, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(780, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(900, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+  delayed(1020, { 7,      1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
+
+  // Virgo: Ikki's Phoenix flames against Shaka's meditation
+  dimmed(40, { 6,         2,    SHAKA_SERENITY,     OFF,      8000,     REPEAT }),                       // Left: a Buddha statue
+  // Ikki's fire reaches toward Shaka: each LED starts later and burns shorter than the
+  // one before, so the fire is pushed back, the farthest first. Keep cycle + pause at 4 s.
+  { 6,                    1,    PHOENIX_PUSH,       OFF,      2000,     pauseThenRepeat(2000) },         // Center left: the phoenix
+  delayed(250, { 6,       1,    PHOENIX_PUSH,       OFF,      1500,     pauseThenRepeat(2500) }),        // Center left: the phoenix
+  delayed(500, { 6,       1,    PHOENIX_PUSH,       OFF,      1000,     pauseThenRepeat(3000) }),        // Center left: Ikki
+  delayed(750, { 6,       1,    PHOENIX_PUSH,       OFF,      500,      pauseThenRepeat(3500) }),        // Center left: Ikki
+  { 6,                    4,    SHAKA_SERENITY,     OFF,      8000,     REPEAT },                        // Center right: Shaka, meditating
+  dimmed(40, { 6,         2,    SHAKA_SERENITY,     OFF,      8000,     REPEAT }),                       // Right: a Buddha statue
+
+  // Leo: Aioria's Lightning Plasma striking Cassios, with Shaina
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Far left: Aioria's lightning, beyond the temple (one LED per group,
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        //   so each LED strikes on its own, like a storm)
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Left: Aioria
+  { 5,                    1,    LIGHTNING_PLASMA,   OFF,      0,        REPEAT },                        // Left: Aioria
+  { 5,                    4,    BLOODY_PUNCH,       OFF,      2000,     pauseThenRepeat(3000) },         // Center right: Cassios, defiant, taking Aioria's punch
+  { 5,                    4,    GENMA_HEART,        OFF,      1500,     REPEAT },                        // Right: Shaina
+
+  // Cancer: Deathmask pushing Shiryu into the realm of the dead
+  reversed({ 4,           6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT }),                       // Left arm: from the center out to the left
+  { 4,                    6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT },                        // Right arm: from the center out to the right
+
+  // Gemini: the Galaxian Explosion against Shun
+  { 3,                    2,    GALAXIAN_BACKDROP,  OFF,      4000,     pauseThenRepeat(6000) },         // Left column: the cosmos behind
+  { 3,                    4,    GALAXIAN_EXPLOSION, OFF,      4000,     pauseThenRepeat(6000) },         // Center left: Gemini
+  reversed({ 3,           6,    NEBULA_STREAM,      OFF,      2500,     REPEAT }),                       // Right: Shun's Nebula Stream, from the column behind him toward Gemini
+
+  // Taurus: Aldebaran's Great Horn against Seiya
+  { 2,                    4,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) },         // Left: Aldebaran's Great Horn
+  delayed(250, { 2,       2,    GREAT_HORN,         OFF,      2500,     pauseThenRepeat(4000) }),        // Center left: the Great Horn reaching the middle
+  dimmed(40, delayed(2250, { 2, 2, PEGASUS_METEORS, OFF,      1500,     pauseThenRepeat(5000) })),       // Center right: the meteors reaching the middle
+  dimmed(40, delayed(2000, { 2, 4, PEGASUS_METEORS, OFF,      1500,     pauseThenRepeat(5000) })),       // Right: Seiya's meteors, answering
+
+  // Aries: Mu using his forge for Bronze Saint cloth revival
+  { 1,                    4,    FIRE,               OFF,      2000,     REPEAT },                        // Left: the furnace
+  { 1,                    4,    MU_HAMMER,          OFF,      3000,     REPEAT },                        // Center: Mu repairing Seiya's breastplate
+  dimmed(30, { 1,         4,    WORK_LIGHT,         OFF,      2000,     REPEAT }),                       // Right: the workbench, a dim work light
 };
 
 // ---------------------------------------------------------------------
