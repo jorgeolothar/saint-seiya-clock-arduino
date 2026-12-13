@@ -207,15 +207,17 @@ const ColorStop COFFIN_CRACK_COLORS[]       = { { SNAP, ICE_WHITE }, { EARLY_FAD
 const Look COFFIN_CRACK                     = { EXPLOSION, COFFIN_CRACK_COLORS, 60, FIXED_COLORS };
 
 // Scorpio. Milo's Scarlet Needle: dark red throbbing faster and faster,
-// the 14 stings, then bursting in scarlet: Antares.
+// the 14 stings, then bursting in scarlet: Antares, the 15th star of
+// Scorpio. Give it at least 4 seconds, so the last stings stay apart.
 const ColorStop ANTARES_COLORS[]            = { { SMOOTH_FADE, DARK_RED }, { STEADY_FADE, BLOOD_RED }, { LATE_FADE, RED } };
-const Look ANTARES                          = { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS };
+const Look ANTARES                          = { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS, 14 };
 
 // Scorpio. Hyoga preparing his Diamond Dust, slow and calm: a cold sea
-// blue chilling to ice blue with only shallow throbs, flaring ice white,
-// then settling back.
+// blue chilling to ice blue, throbbing half as deep as Milo's needles
+// (shallower throbs read as steps, not pulses), flaring ice white, then
+// settling back.
 const ColorStop DIAMOND_DUST_COLORS[]       = { { SMOOTH_FADE, SEA_BLUE }, { STEADY_FADE, ICE_BLUE }, { LATE_FADE, ICE_WHITE } };
-const Look DIAMOND_DUST                     = { BUILDUP, DIAMOND_DUST_COLORS, 15, FIXED_COLORS };
+const Look DIAMOND_DUST                     = { BUILDUP, DIAMOND_DUST_COLORS, 50, FIXED_COLORS };
 
 // Sagittarius. For an LED over Aiolos saving baby Athena: a soft lilac
 // heartbeat.
