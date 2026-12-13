@@ -548,17 +548,25 @@ static void checkBuildup() {
   check(near(lookColor(charge, G, at(top(2.5f)), 0, 1), dimmed, 2), "at the bottom of a throb: 60% darker");
   check(near(lookColor(smooth, G, at(top(2.5f)), 0, 1), full, 1), "amount 0: no throbs, a smooth rise");
 
-  int firstHalf = 0, secondHalf = 0;
-  bool high = true;
-  for (int i = 0; i <= 4000; i++) {                                   // Count the dips: near full, then clearly darker
-    float charged = i / 4000.0f;
-    CRGB c = lookColor(charge, G, at(charged), 0, 1), plain = listColor(charge, G, charged, 0, 1);
-    float level = (float)(c.r + c.g + c.b) / (plain.r + plain.g + plain.b);
-    if (high && level < 0.7f) { if (charged < 0.5f) firstHalf++; else secondHalf++; high = false; }
-    if (level > 0.85f) high = true;
-  }
+  auto countThrobs = [&](const Look &look, int &firstHalf, int &secondHalf) {   // Count the dips: near full, then clearly darker
+    firstHalf = secondHalf = 0;
+    bool high = true;
+    for (int i = 0; i <= 8000; i++) {
+      float charged = i / 8000.0f;
+      CRGB c = lookColor(look, G, at(charged), 0, 1), plain = listColor(look, G, charged, 0, 1);
+      float level = (float)(c.r + c.g + c.b) / (plain.r + plain.g + plain.b);
+      if (high && level < 0.7f) { if (charged < 0.5f) firstHalf++; else secondHalf++; high = false; }
+      if (level > 0.85f) high = true;
+    }
+  };
+  int firstHalf, secondHalf;
+  countThrobs(charge, firstHalf, secondHalf);
   check(firstHalf + secondHalf == THROBS, "8 throbs while charging");
   check(secondHalf > 2 * firstHalf, "faster and faster: most of them in the 2nd half");
+  const Look stings = { BUILDUP, RED_BLUE, 60, FIXED_COLORS, 14 };
+  countThrobs(stings, firstHalf, secondHalf);
+  check(firstHalf + secondHalf == 14, "a look with 14 throbs: 14 while charging");
+  check(secondHalf > 2 * firstHalf, "  also faster and faster");
 
   check(lookColor(charge, G, CHARGE, 0, 1) == B && lookColor(charge, G, CHARGE + BURST * 0.9f, 0, 1) == B,
         "the burst: the last color, at full");
