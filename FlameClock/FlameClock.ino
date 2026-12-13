@@ -129,6 +129,8 @@
 
 const Clock CLOCKS[] = {
   { SHOW_HOURS,   COOL,         EMBER,         1 },
+  { SHOW_HOURS,   COOL,         EMBER,         1 },
+  { SHOW_HOURS,   COOL,         EMBER,         1 },
 };
 
 // What the lights show after an upload:
@@ -141,7 +143,7 @@ const Clock CLOCKS[] = {
 // The lights stay as they are until the button or the web page changes
 // them. After unplugging or a power cut, the clock comes back to their
 // last choice (REMEMBER_CHOICES, PART 3).
-const Lights START_LIGHTS = LIGHTS_NORMAL;
+const Lights START_LIGHTS = LIGHTS_ALL_ON;
 
 // Do you have a clock module (RTC)? It keeps the real time, even
 // while the clock is unplugged.
@@ -149,7 +151,7 @@ const Lights START_LIGHTS = LIGHTS_NORMAL;
 //          (PART 2) every time it is plugged in.
 //   Yes .. remove the two slashes at the start of the next line, and read
 //          the clock module notes in PART 4.
-// #define USE_RTC
+#define USE_RTC
 
 // How many boards run your clock?
 //   ONE_BOARD ........ one board runs everything (most clocks)
@@ -167,14 +169,14 @@ const Lights START_LIGHTS = LIGHTS_NORMAL;
 //                      board's copy to its job by hand.
 // The link: the scenes board's link pin to the rings board's RX pin,
 // plus GND (see "Two Boards" in the README).
-#define CLOCK_BOARDS ONE_BOARD
+#define CLOCK_BOARDS NANO_AND_ESP32
 
 // Wi-Fi? Only on an ESP32: a web page with the button's controls, for
 // any phone or computer on your Wi-Fi, and uploads over Wi-Fi.
 //   No ... leave the next line as it is.
 //   Yes .. remove the two slashes at the start of the next line, and read
 //          the Wi-Fi notes in PART 4.
-// #define USE_WIFI
+#define USE_WIFI
 
 // Set the time from the internet? Only with USE_WIFI. The clock then
 // follows daylight saving time by itself, and keeps the clock module (if
@@ -182,7 +184,7 @@ const Lights START_LIGHTS = LIGHTS_NORMAL;
 //   No ... leave the next line as it is.
 //   Yes .. remove the two slashes at the start of the next line, and set
 //          TIME_ZONE in PART 3.
-// #define USE_INTERNET_TIME
+#define USE_INTERNET_TIME
 
 // Dim the LEDs at night? From NIGHT_START to MORNING_START, the rings
 // and scenes dim to this % of their own brightness (the rings' in
@@ -326,7 +328,7 @@ const bool REMEMBER_CHOICES = true;
 //   "CST6" ......................... Mexico City (no daylight saving)
 // Others: look up your city in the list at
 // https://github.com/nayarsystems/posix_tz_db/blob/master/zones.csv
-#define TIME_ZONE ""
+#define TIME_ZONE "CST6CDT,M3.2.0,M11.1.0"
 #define TIME_SERVER "pool.ntp.org"    // Where the time comes from
 
 // The scenes' pins, chips and power limits are in Scenes.h
