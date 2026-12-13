@@ -166,10 +166,10 @@ constexpr Group DEMO_GROUPS[] = {
 //  temple's roof: remove the slashes once they are wired in, in their
 //  place on the chain.
 // ---------------------------------------------------------------------
-// #define USE_SANCTUARY
+#define USE_SANCTUARY
 #define SANCTUARY_PIN   NANO_OR_ESP32(10, 1)
 #define SANCTUARY_CHIP  WS2812B
-#define SANCTUARY_ORDER RGB
+#define SANCTUARY_ORDER GRB
 constexpr SceneSettings SANCTUARY = {
   .lighting          = FILL_AND_EMPTY,
   .start             = clockTime(0, 0, 0),
