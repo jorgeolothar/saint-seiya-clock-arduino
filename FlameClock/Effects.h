@@ -110,7 +110,6 @@ const float PULSE_GAP = PULSE_GAP_PERCENT / 100.0f;
 // ---- BUILDUP timing, in % of the cycle ----
 const uint8_t CHARGE_PERCENT = 80;              // Charges up until here
 const uint8_t BURST_PERCENT = 5;                // Then holds the last color this long
-const uint8_t THROBS = 8;                       // How many throbs while charging
 static_assert(CHARGE_PERCENT >= 1 && CHARGE_PERCENT + BURST_PERCENT < 100,
               "BUILDUP: the charge and the burst must leave time to fade back down");
 const float CHARGE = CHARGE_PERCENT / 100.0f;
@@ -204,7 +203,7 @@ inline CRGB buildupColor(const Look &look, CRGB from, float phase, uint8_t led, 
   if (phase >= CHARGE) return lastColor(look, led, ledCount);   // The burst
   float charged = phase / CHARGE;                               // Charging
   CRGB color = listColor(look, from, charged, led, ledCount);
-  float throb = THROBS * charged * charged;                     // Faster and faster
+  float throb = look.throbs * charged * charged;                // Faster and faster
   throb -= (int)throb;                                          // Where it is in this throb
   float fromMiddle = 2.0f * throb - 1.0f;                       // -1 to 1
   if (fromMiddle < 0.0f) fromMiddle = -fromMiddle;

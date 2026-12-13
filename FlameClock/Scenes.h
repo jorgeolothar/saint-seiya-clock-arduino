@@ -222,8 +222,8 @@ constexpr Group SANCTUARY_GROUPS[] = {
 //{ 9,                    1,    BABY_HEARTBEAT,     OFF,      600,      REPEAT },                        // Roof: Aiolos saving baby Athena
 
   // Scorpio: Hyoga's Diamond Dust against Milo's Scarlet Needle
-  { 8,                    6,    DIAMOND_DUST,       OFF,      5000,     pauseThenRepeat(3000) },         // Left: Hyoga, preparing his Diamond Dust
-  delayed(5000, { 8,      6,    ANTARES,            OFF,      2500,     pauseThenRepeat(5500),   100 }), // Right: Milo, answering with the Scarlet Needle
+  { 8,                    6,    DIAMOND_DUST,       OFF,      5000,     pauseThenRepeat(5000) },         // Left: Hyoga, preparing his Diamond Dust
+  delayed(5000, { 8,      6,    ANTARES,            OFF,      4000,     pauseThenRepeat(6000),   100 }), // Right: Milo, answering with the Scarlet Needle
 
   // Libra: Shiryu cutting Hyoga out of the Freezing Coffin
   { 7,                    5,    LIBRA_SWORD,        OFF,      4000,     pauseThenRepeat(2000) },         // Left: Shiryu, striking with the Libra sword

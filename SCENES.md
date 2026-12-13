@@ -334,9 +334,17 @@ const Look FREEZE_RAY               = { BUILDUP, FREEZE_RAY_COLORS, 60, FIXED_CO
 
 | Part of the cycle | What the LED does |
 |---|---|
-| 0 – 80% | Charges: plays the color list, throbbing 8 times, faster and faster |
+| 0 – 80% | Charges: plays the color list, throbbing 8 times (or the look's own number), faster and faster |
 | 80 – 85% | The burst: the last color, at full |
 | 85 – 100% | Fades back down to the first color, quickly at first |
+
+It throbs 8 times, unless the look adds its own number after the color style. Milo's Scarlet Needle stings 14 times before Antares bursts:
+
+```cpp
+const Look ANTARES = { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS, 14 };
+```
+
+The throbs speed up, so the last one is the shortest: about 1/(2 × throbs) of the charge. Keep it above about 100 ms, or the last throbs blur together: 14 throbs want a cycle of at least 4 seconds.
 
 The group's **cycle ms** is how long one charge, burst and fade back take: `4000` = 4 seconds. Use `REPEAT` to charge again at once, `pauseThenRepeat(...)` to rest on the first color between charges, or `ONCE_HOLD` for a single charge that settles on the first color. A buildup doesn't flicker.
 
@@ -457,12 +465,12 @@ The Uno and Nano have 2 KB of memory. Each scene switched on takes some of it fo
 
 | Switched on | Memory used |
 |---|---|
-| 1 ring, no scenes | 505 bytes (24%) |
-| 1 ring and the demo | 770 bytes (37%) |
-| 1 ring and the Sanctuary | 1,464 bytes (71%) |
-| 3 rings and the Sanctuary | 1,580 bytes (77%) |
-| 3 rings and every scene but the Sanctuary | 1,283 bytes (62%) |
-| 3 rings and all five scenes | Doesn't fit: 2,218 bytes (108%) |
+| 1 ring, no scenes | 515 bytes (25%) |
+| 1 ring and the demo | 788 bytes (38%) |
+| 1 ring and the Sanctuary | 1,502 bytes (73%) |
+| 3 rings and the Sanctuary | 1,618 bytes (79%) |
+| 3 rings and every scene but the Sanctuary | 1,305 bytes (63%) |
+| 3 rings and all five scenes | Doesn't fit: 2,264 bytes (110%) |
 
 With its ceiling strips, the Sanctuary has 144 LEDs, and takes about 430 bytes for them. To run it with other scenes, put the scenes on an ESP32, which has plenty of memory: see [Two Boards](README.md#-two-boards-optional) in the README.
 

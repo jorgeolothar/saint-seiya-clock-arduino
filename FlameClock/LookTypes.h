@@ -55,7 +55,8 @@ enum Effect : uint8_t {
                   // strike together. Amount = how often it strikes, in %.
   BUILDUP,        // Charges up through the colors, throbbing faster and faster,
                   // bursts on the last color, then fades back to the first.
-                  // Amount = how deep the throbs are, in %.
+                  // Amount = how deep the throbs are, in %. Throbs 8 times,
+                  // unless the look says otherwise (see Look, below).
   EXPLOSION,      // Flashes on the first color at once, then cools through the
                   // rest, quickly at first. Amount = how much the embers
                   // crackle and flare back up as they cool, in %.
@@ -85,6 +86,9 @@ inline CRGB rainbowColor(uint8_t brightness, uint8_t paleness) {
   return CRGB(brightness * 255 / 100, paleness * 255 / 100, 0);
 }
 
+// ---- How many times a BUILDUP look throbs, unless it says otherwise ----
+const uint8_t THROBS = 8;
+
 // ---- A look: how LEDs change color over one cycle ----
 // Written as { effect, color list, amount, color style }, for example:
 //
@@ -93,6 +97,10 @@ inline CRGB rainbowColor(uint8_t brightness, uint8_t paleness) {
 //
 // The color list can be any length. Its colors share the cycle equally,
 // and the last one is where the look ends.
+//
+// A BUILDUP look can add how many times it throbs, after its color
+// style: { BUILDUP, ANTARES_COLORS, 80, FIXED_COLORS, 15 }. Without
+// it, a buildup throbs THROBS times.
 struct Look {
   Effect effect;              // GRADIENT, FLAME, HEARTBEAT, PULSES, FAILING, LIGHTNING, BUILDUP,
                               // EXPLOSION or FLOW
@@ -104,10 +112,11 @@ struct Look {
                               // BUILDUP: how deep the throbs are %, EXPLOSION: ember crackle %,
                               // FLOW: how far behind the last LED is, in % of the cycle)
   ColorStyle colors;          // FIXED_COLORS or RAINBOW_COLORS
+  uint8_t throbs;             // BUILDUP: how many times it throbs while charging
 
   template <size_t N>
-  constexpr Look(Effect e, const ColorStop (&list)[N], uint8_t amt, ColorStyle style)
-    : effect(e), stops(list), stopCount(N), amount(amt), colors(style) {
+  constexpr Look(Effect e, const ColorStop (&list)[N], uint8_t amt, ColorStyle style, uint8_t throbCount = THROBS)
+    : effect(e), stops(list), stopCount(N), amount(amt), colors(style), throbs(throbCount) {
     static_assert(N <= 255, "A color list can hold up to 255 colors");
   }
 };
