@@ -414,6 +414,8 @@ On two boards, only the scenes board needs it: the rings board takes its time ov
 - A wrong or damaged file is refused, and the board keeps the sketch it had.
 - **`WIFI_POWER`** (**PART 3**) comes set low, to 8.5 dBm: an ESP32-C3 Super Mini can't join at full power. Other ESP32s can go up to `WIFI_POWER_19_5dBm`.
 - With two ESP32s on the same Wi-Fi, give each its own **`NETWORK_NAME`** (**PART 3**).
+- The Wi-Fi radio stays awake, which takes about 70 mA more. When it dozed between the router's messages, each wake-up held up the LED data, and the strips flashed wrong colors.
+- **A single-core ESP32, like the ESP32-C3, can drive only one scene cleanly with Wi-Fi on.** With two or more, Wi-Fi still corrupts the LED data now and then: wrong colors toward the end of the strips. For several scenes, use a two-core ESP32, like an ESP32-S3 or a classic ESP32.
 
 </details>
 

@@ -237,6 +237,9 @@ inline void wifiBegin(void (*uploadStarting)(), bool hasScenes, bool hasRings) {
   WiFi.setAutoReconnect(true);
   WiFi.begin(WIFI_NAME, WIFI_PASSWORD);
   WiFi.setTxPower(WIFI_POWER);                     // Again: some versions reset it on begin()
+  WiFi.setSleep(false);                            // Keeps the radio awake: waking up between the
+                                                   // router's messages held up the LED data, and the
+                                                   // strips flashed wrong colors
   webServer.on("/", HTTP_GET, showControls);
   webServer.on("/lights", HTTP_POST, takeLights);
   webServer.on("/flame", HTTP_POST, takeNextFlame);
