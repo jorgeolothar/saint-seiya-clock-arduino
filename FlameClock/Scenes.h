@@ -186,15 +186,17 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 12,                   6,    BLOODY_ROSES,       OFF,      2400,     REPEAT },                        // Left: Aphrodite's roses, flying toward Shun
   { 12,                   1,    OFF,                OFF,      0,        REPEAT },                        // Center: dark, to set the two apart
   // Shun's Nebula Storm, in the cloud over him: one LED per group, so the lightning pops
-  // here and there. Each is delayed a fifth of the cycle more, so the sky still drifts.
+  // here and there. Each is delayed a sixth of the cycle more, so the sky still drifts.
   { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: Shun's Nebula Storm
-  delayed(1600, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
-  delayed(3200, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
-  delayed(4800, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
-  delayed(6400, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(1333, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(2667, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(4000, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(5333, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
+  delayed(6667, { 12,     1,    NEBULA_STORM,       OFF,      8000,     REPEAT }),                       // Right: Shun's Nebula Storm
 
   // Aquarius: Camus's and Hyoga's Aurora Executions colliding
   { 11,                   4,    CAMUS_EXECUTION,    OFF,      1500,     REPEAT },                        // Left: Camus's Aurora Execution
+  { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
   { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
   { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
   { 11,                   1,    AURORAS_COLLIDING,  OFF,      0,        REPEAT },                        // Center: the two colliding, flashing at random
