@@ -50,6 +50,7 @@ const CRGB DIM_PINK     = CRGB(80, 0, 50);
 const CRGB MID_PINK     = CRGB(130, 30, 75);   // between soft pink and dim pink
 const CRGB MID_VIOLET   = CRGB(75, 20, 130);   // a violet at half strength
 const CRGB ROSE_RED     = CRGB(255, 10, 50);
+const CRGB ROSE_WHITE   = CRGB(255, 200, 180);  // a warm white, like a white rose's petals
 const CRGB ROSE_VIOLET  = CRGB(200, 60, 160);
 const CRGB CRIMSON      = CRGB(160, 0, 20);
 const CRGB BLOOD_RED    = CRGB(150, 0, 5);

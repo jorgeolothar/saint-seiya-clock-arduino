@@ -290,3 +290,11 @@ const Look NEBULA_STORM                     = { LIGHTNING, NEBULA_STORM_COLORS, 
 // deep, dark red.
 const ColorStop ROSES_IN_FLIGHT_COLORS[]    = { { SMOOTH_FADE, ROSE_RED }, { SMOOTH_FADE, CRIMSON }, { SMOOTH_FADE, DARK_RED }, { HOLD, DARK_RED } };
 const Look ROSES_IN_FLIGHT                  = { FLOW, ROSES_IN_FLIGHT_COLORS, 100, FIXED_COLORS };
+
+// Pisces. Aphrodite's roses in flight, as her Bloody Rose: white roses
+// that soon turn blood red, then wither to black, running along the
+// group. The white is short and the red long: a fade looks bright to
+// the eye for most of its way, so white would take over.
+const ColorStop BLOODY_ROSES_COLORS[]       = { { EARLY_FADE, ROSE_WHITE }, { EARLY_FADE, BLOOD_RED }, { HOLD, BLOOD_RED },
+                                                { STEADY_FADE, DARK_RED }, { SMOOTH_FADE, BLACK }, { HOLD, BLACK } };
+const Look BLOODY_ROSES                     = { FLOW, BLOODY_ROSES_COLORS, 100, FIXED_COLORS };
