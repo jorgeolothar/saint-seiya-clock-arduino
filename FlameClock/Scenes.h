@@ -183,8 +183,8 @@ constexpr Group SANCTUARY_GROUPS[] = {
 //{ SECOND_HALF_OF_CYCLE, 2,    GOLD_GLOW,          OFF,      4000,     REPEAT },                        // The whole temple
 
   // Pisces: Aphrodite's roses against Shun's Nebula Storm, unleashed
-  { 12,                   5,    ROSES_IN_FLIGHT,    OFF,      2000,     REPEAT },                        // Left: Aphrodite's roses, flying toward Shun
-  { 12,                   2,    OFF,                OFF,      0,        REPEAT },                        // Center: dark, to set the two apart
+  { 12,                   6,    BLOODY_ROSES,       OFF,      2400,     REPEAT },                        // Left: Aphrodite's roses, flying toward Shun
+  { 12,                   1,    OFF,                OFF,      0,        REPEAT },                        // Center: dark, to set the two apart
   // Shun's Nebula Storm, in the cloud over him: one LED per group, so the lightning pops
   // here and there. Each is delayed a fifth of the cycle more, so the sky still drifts.
   { 12,                   1,    NEBULA_STORM,       OFF,      8000,     REPEAT },                        // Right: Shun's Nebula Storm

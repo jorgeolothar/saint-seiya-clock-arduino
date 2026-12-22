@@ -258,7 +258,7 @@ static void checkScenes() {
   const Group aries = sanctuaryScene.groups[sanctuaryScene.groupCount - 1].get();
   check(sanctuaryScene.groupCount == 59 && sanctuaryScene.ledCount == 144 && sanctuaryScene.hours == 24,
         "the Sanctuary: 59 groups, 144 LEDs, 24 hours (FILL_AND_EMPTY)");
-  check(pisces.hour == 12 && pisces.ledCount == 5 && pisces.on == &ROSES_IN_FLIGHT && pisces.cycleMs == 2000,
+  check(pisces.hour == 12 && pisces.ledCount == 6 && pisces.on == &BLOODY_ROSES && pisces.cycleMs == 2400,
         "its groups read back out of program space as written, from Pisces");
   check(aries.hour == 1 && aries.ledCount == 4 && aries.on == &WORK_LIGHT && aries.cycleMs == 2000 && aries.amount == LOOK_AMOUNT &&
         aries.brightness == 76,
@@ -944,7 +944,7 @@ static void checkLights() {
   check(lights == LIGHTS_ALL_ON && savedLightsInEeprom() == LIGHTS_ALL_ON, "the next press: All on, remembered");
   setTime(clockTime(0, 30, 0));
   updateDisplay();
-  check(lit(temples, 0, 5) && dark(temples, 5, 2) && lit(temples, 7, sanctuary.ledCount - 7),
+  check(!dark(temples, 0, 6) && dark(temples, 6, 1) && lit(temples, 7, sanctuary.ledCount - 7),   // Aphrodite's roses wither to black
         "All on: every temple on (but the dark gap in Pisces)");
 
   pressButton();
