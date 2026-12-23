@@ -231,19 +231,26 @@ const Look BABY_HEARTBEAT                   = { HEARTBEAT, BABY_HEARTBEAT_COLORS
 const ColorStop MESSAGE_REVEALED_COLORS[]   = { { SMOOTH_FADE, WARM_WHITE }, { HOLD, WARM_WHITE }, { SMOOTH_FADE, CANDLE_GLOW } };
 const Look MESSAGE_REVEALED                 = { GRADIENT, MESSAGE_REVEALED_COLORS, 0, FIXED_COLORS };
 
-// Capricorn. Shiryu's cosmos: emerald, flickering hard.
-const ColorStop DRAGON_COSMOS_COLORS[]      = { { SMOOTH_FADE, EMERALD }, { SMOOTH_FADE, DARK_EMERALD } };
-const Look DRAGON_COSMOS                    = { FLAME, DRAGON_COSMOS_COLORS, 70, FIXED_COLORS };
+// Capricorn. Shiryu's cosmos: emerald swelling to a glowing jade and
+// back, flickering. It rests on a dimmed emerald, never dark.
+const ColorStop DRAGON_COSMOS_COLORS[]      = { { SMOOTH_FADE, EMERALD }, { SMOOTH_FADE, JADE_GLOW }, { SMOOTH_FADE, MID_EMERALD } };
+const Look DRAGON_COSMOS                    = { FLAME, DRAGON_COSMOS_COLORS, 55, FIXED_COLORS };
 
-// Capricorn. Shura's Excalibur: a sharp silver-white flash, vanishing
-// into dark steel, with no crackle.
-const ColorStop EXCALIBUR_COLORS[]          = { { SNAP, ICE_WHITE }, { EARLY_FADE, STEEL } };
+// Capricorn. Shura's Excalibur: a sharp silver-white flash that holds
+// a moment, then cools slowly through silver, with no crackle.
+const ColorStop EXCALIBUR_COLORS[]          = { { SNAP, ICE_WHITE }, { HOLD, ICE_WHITE }, { STEADY_FADE, SILVER }, { SMOOTH_FADE, DIM_SILVER } };
 const Look EXCALIBUR                        = { EXPLOSION, EXCALIBUR_COLORS, 0, FIXED_COLORS };
 
 // Capricorn. The statue of Athena, standing between them, untouched: a
 // steady pale gold.
 const ColorStop ATHENA_STATUE_COLORS[]      = { { SNAP, PALE_GOLD } };
 const Look ATHENA_STATUE                    = { GRADIENT, ATHENA_STATUE_COLORS, 0, FIXED_COLORS };
+
+// Capricorn. Where Excalibur meets Shiryu's cosmos: an ice-white flash,
+// sparking as it cools through a jade silver, between his emerald and
+// her silver, to a dim jade.
+const ColorStop EXCALIBUR_CLASH_COLORS[]    = { { SNAP, ICE_WHITE }, { EARLY_FADE, JADE_SILVER }, { SMOOTH_FADE, DIM_JADE } };
+const Look EXCALIBUR_CLASH                  = { EXPLOSION, EXCALIBUR_CLASH_COLORS, 35, FIXED_COLORS };
 
 // Capricorn. For LEDs under the dragon: the Last Dragon, emerald
 // charging up and bursting white as it rises into heaven, then fading
