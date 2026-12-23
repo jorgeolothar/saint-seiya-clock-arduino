@@ -59,12 +59,18 @@ const CRGB GHOST_GREEN  = CRGB(60, 255, 140);
 const CRGB EMERALD      = CRGB(0, 200, 60);
 const CRGB DARK_EMERALD = CRGB(0, 50, 15);
 const CRGB FAINT_EMERALD = CRGB(0, 12, 4);    // a barely lit emerald
+const CRGB MID_EMERALD  = CRGB(0, 80, 25);     // a dimmed emerald, between emerald and dark emerald
+const CRGB JADE_GLOW    = CRGB(60, 255, 130);   // a bright, glowing jade
+const CRGB JADE_SILVER  = CRGB(90, 200, 150);   // between emerald and silver
+const CRGB DIM_JADE     = CRGB(15, 45, 35);     // a dim jade
 const CRGB AURORA_GREEN = CRGB(0, 255, 80);
 const CRGB TEAL         = CRGB(0, 160, 140);
 const CRGB ICE_VIOLET   = CRGB(120, 100, 255);
 const CRGB LILAC        = CRGB(180, 120, 255);
 const CRGB DIM_LILAC    = CRGB(40, 20, 60);
 const CRGB STEEL        = CRGB(20, 30, 45);    // a dim blue-gray
+const CRGB SILVER       = CRGB(110, 120, 125);
+const CRGB DIM_SILVER   = CRGB(30, 35, 35);     // a dim, neutral silver
 const CRGB SPACE_BLUE   = CRGB(0, 12, 70);     // a deep night-sky blue
 
 // The 8 hues of FastLED's rainbow, for a rainbow written color by color.

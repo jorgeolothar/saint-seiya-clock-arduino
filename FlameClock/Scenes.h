@@ -205,14 +205,14 @@ constexpr Group SANCTUARY_GROUPS[] = {
 
   // Capricorn: Shiryu fighting back against Shura's Excalibur
   delayed(1500, { 10,     5,    DRAGON_COSMOS,      OFF,      2500,     pauseThenRepeat(3500) }),        // Left: Shiryu, his cosmos rising to answer
-  dimmed(30, { 10,        2,    ATHENA_STATUE,      OFF,      0,        REPEAT }),                       // Center, at the back: the statue of Athena
-  // Shura's Excalibur sweeps from his side toward the middle: each LED starts a little
-  // later, from the right end. Keep cycle + pause at 6 s, like Shiryu's.
-  delayed(240, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
-  delayed(180, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
-  delayed(120, { 10,      1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
-  delayed(60, { 10,       1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) }),        // Right: Shura
-  { 10,                   1,    EXCALIBUR,          OFF,      800,      pauseThenRepeat(5200) },         // Right: Shura
+  delayed(1250, { 10,     2,    EXCALIBUR_CLASH,    OFF,      2000,     pauseThenRepeat(4000) }),        // Center: Excalibur meeting Shiryu's cosmos
+  // Shura's Excalibur cuts from his side toward the middle, slowly, unstoppable: each LED
+  // starts a quarter second later, from the right end. Keep cycle + pause at 6 s, like Shiryu's.
+  delayed(1000, { 10,     1,    EXCALIBUR,          OFF,      2000,     pauseThenRepeat(4000) }),        // Right: Shura
+  delayed(750, { 10,      1,    EXCALIBUR,          OFF,      2000,     pauseThenRepeat(4000) }),        // Right: Shura
+  delayed(500, { 10,      1,    EXCALIBUR,          OFF,      2000,     pauseThenRepeat(4000) }),        // Right: Shura
+  delayed(250, { 10,      1,    EXCALIBUR,          OFF,      2000,     pauseThenRepeat(4000) }),        // Right: Shura
+  { 10,                   1,    EXCALIBUR,          OFF,      2000,     pauseThenRepeat(4000) },         // Right: Shura
 //{ 10,                   4,    LAST_DRAGON,        OFF,      5000,     pauseThenRepeat(7000) },         // Roof: under the Last Dragon
 
   // Sagittarius: Aiolos's arrow, and the message he left
