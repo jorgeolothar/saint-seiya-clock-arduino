@@ -228,7 +228,7 @@ constexpr Group SANCTUARY_GROUPS[] = {
   delayed(5000, { 8,      6,    ANTARES,            OFF,      4000,     pauseThenRepeat(6000),   100 }), // Right: Milo, answering with the Scarlet Needle
 
   // Libra: Shiryu cutting Hyoga out of the Freezing Coffin
-  { 7,                    5,    LIBRA_SWORD,        OFF,      4000,     pauseThenRepeat(2000) },         // Left: Shiryu, striking with the Libra sword
+  { 7,                    6,    LIBRA_SWORD,        OFF,      4000,     pauseThenRepeat(2000) },         // Left: Shiryu, striking with the Libra sword
   // The Freezing Coffin cracks under the blow, the crack spreading from the sword's side:
   // each LED starts a little later. Keep cycle + pause at 6 s, like the sword's.
   delayed(300, { 7,       1,    COFFIN_CRACK,       OFF,      3000,     pauseThenRepeat(3000) }),        // Right: the Freezing Coffin
