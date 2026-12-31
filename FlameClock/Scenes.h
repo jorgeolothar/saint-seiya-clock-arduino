@@ -259,8 +259,8 @@ constexpr Group SANCTUARY_GROUPS[] = {
   { 5,                    4,    GENMA_HEART,        OFF,      1500,     REPEAT },                        // Right: Shaina
 
   // Cancer: Deathmask pushing Shiryu into the realm of the dead
-  reversed({ 4,           6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT }),                       // Left arm: from the center out to the left
-  { 4,                    6,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT },                        // Right arm: from the center out to the right
+  reversed({ 4,           8,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT }),                       // Left arm: from the center out to the left
+  { 4,                    8,    YOMOTSU_HIRASAKA,   OFF,      3000,     REPEAT },                        // Right arm: from the center out to the right
 
   // Gemini: the Galaxian Explosion against Shun
   { 3,                    2,    GALAXIAN_BACKDROP,  OFF,      4000,     pauseThenRepeat(6000) },         // Left column: the cosmos behind
